@@ -701,6 +701,14 @@
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="Google">
         Log in Gmail & ភ្ជាប់ Google Drive
       </button>
+
+      <details style="margin-top: 16px; font-size: 12px; color: var(--text-sub);">
+        <summary style="cursor: pointer; font-weight: 600;">ការកំណត់ Client ID (សម្រាប់លោកគ្រូ)</summary>
+        <div class="input-group">
+          <label>Google Client ID</label>
+          <input type="text" id="clientIdInput">
+        </div>
+      </details>
     </div>
   </div>
 
@@ -791,8 +799,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // Google Client ID របស់លោកគ្រូបានភ្ជាប់រួចជាស្រេច
-  const CLIENT_ID = '816715884374-ne8km88umrgt0thjeie27tu8d918o3pt.apps.googleusercontent.com';
+  // Google Client ID របស់លោកគ្រូ
+  const DEFAULT_CLIENT_ID = '816715884374-ne8km88umrgt0thjeie27tu8d918o3pt.apps.googleusercontent.com';
 
   // State Management
   let accessToken = localStorage.getItem('edu_gdrive_token') || null;
@@ -804,6 +812,8 @@
 
   // Initialize App
   window.addEventListener('DOMContentLoaded', () => {
+    const savedId = localStorage.getItem('edu_custom_client_id') || DEFAULT_CLIENT_ID;
+    document.getElementById('clientIdInput').value = savedId;
     updateAuthUI();
     renderDocs();
   });
@@ -838,8 +848,11 @@
 
   // Google Drive OAuth Login
   function connectGoogleDrive() {
+    const activeClientId = document.getElementById('clientIdInput').value.trim() || DEFAULT_CLIENT_ID;
+    localStorage.setItem('edu_custom_client_id', activeClientId);
+
     const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: CLIENT_ID,
+      client_id: activeClientId,
       scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
       callback: async (response) => {
         if (response.error) {
