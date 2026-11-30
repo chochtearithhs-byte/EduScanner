@@ -454,9 +454,9 @@
       background: #ffffff;
       color: #374151;
       border: 1px solid #d1d5db;
-      padding: 11px;
+      padding: 12px;
       border-radius: 10px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       margin-top: 10px;
@@ -464,6 +464,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
     }
 
     /* Modals */
@@ -670,7 +671,7 @@
     <div class="account-card">
       <h3 style="font-size: 16px; margin-bottom: 8px;">ឧបករណ៍គ្រប់គ្រងឯកសារសិស្ស</h3>
       <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 14px;">
-        រាល់ឯកសារដែលបានស្កេន ឬបង្ហោះ នឹងរក្សាទុកក្នុងថត <strong>EduScanner_Student_Files</strong> នៅក្នុង Google Drive ផ្ទាល់ខ្លួនរបស់សិស្ស ហើយបង្កើត Link សាធារណៈដោយស្វ័យប្រវត្តិ។
+        រាល់ឯកសារដែលបានស្កេន ឬបង្ហោះ នឹងរក្សាទុកក្នុង Google Drive ផ្ទាល់ខ្លួនរបស់សិស្ស ហើយបង្កើត Link សាធារណៈដោយស្វ័យប្រវត្តិ។
       </p>
       <button class="btn-primary" onclick="triggerCamera()">
         <i class="fas fa-camera"></i> ថតរូបស្កេនបំប្លែងជា PDF
@@ -688,7 +689,7 @@
         <div class="user-badge" style="width: 48px; height: 48px; font-size: 18px;" id="profileAvatar">ស</div>
         <div>
           <h3 style="font-size: 15px;" id="profileName">មិនទាន់ភ្ជាប់គណនី Gmail</h3>
-          <p style="font-size: 12px; color: var(--text-sub);" id="profileEmail">សូមភ្ជាប់គណនី Google Drive របស់សិស្ស</p>
+          <p style="font-size: 12px; color: var(--text-sub);" id="profileEmail">សូមចុចប៊ូតុងខាងក្រោមដើម្បីភ្ជាប់ Gmail របស់សិស្ស</p>
         </div>
       </div>
 
@@ -696,18 +697,9 @@
         <i class="fas fa-check-circle"></i> បានភ្ជាប់ជាមួយ Google Drive រួចរាល់! ឯកសារនឹងរក្សាទុកចូល Drive ផ្ទាល់ខ្លួន។
       </div>
 
-      <div class="input-group">
-        <label>Google OAuth Client ID (ផ្តល់ដោយលោកគ្រូ)</label>
-        <input type="text" id="clientIdInput" placeholder="បញ្ចូល Client ID (ឧ. 123456-abc.apps.googleusercontent.com)">
-      </div>
-
       <button class="btn-google" onclick="connectGoogleDrive()">
-        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="Google">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="Google">
         Log in Gmail & ភ្ជាប់ Google Drive
-      </button>
-
-      <button class="btn-primary" style="background: #4b5563;" onclick="enableDemoMode()">
-        <i class="fas fa-play-circle"></i> សាកល្បងប្រើប្រាស់ (Demo Mode)
       </button>
     </div>
   </div>
@@ -799,9 +791,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
+  // Google Client ID របស់លោកគ្រូបានភ្ជាប់រួចជាស្រេច
+  const CLIENT_ID = '816715884374-ne8km88umrgt0thjeie27tu8d918o3pt.apps.googleusercontent.com';
+
   // State Management
   let accessToken = localStorage.getItem('edu_gdrive_token') || null;
-  let isDemo = localStorage.getItem('edu_demo_mode') === 'true';
   let userProfile = JSON.parse(localStorage.getItem('edu_user_profile') || 'null');
   let documents = JSON.parse(localStorage.getItem('edu_documents') || '[]');
   let selectedImages = [];
@@ -810,8 +804,6 @@
 
   // Initialize App
   window.addEventListener('DOMContentLoaded', () => {
-    const savedClientId = localStorage.getItem('edu_client_id');
-    if (savedClientId) document.getElementById('clientIdInput').value = savedClientId;
     updateAuthUI();
     renderDocs();
   });
@@ -846,15 +838,8 @@
 
   // Google Drive OAuth Login
   function connectGoogleDrive() {
-    const clientId = document.getElementById('clientIdInput').value.trim();
-    if (!clientId) {
-      showToast('សូមបញ្ចូល Google Client ID ជាមុនសិន!');
-      return;
-    }
-    localStorage.setItem('edu_client_id', clientId);
-
     const tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: clientId,
+      client_id: CLIENT_ID,
       scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
       callback: async (response) => {
         if (response.error) {
@@ -862,9 +847,7 @@
           return;
         }
         accessToken = response.access_token;
-        isDemo = false;
         localStorage.setItem('edu_gdrive_token', accessToken);
-        localStorage.setItem('edu_demo_mode', 'false');
 
         // Fetch User Info
         const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
@@ -879,20 +862,10 @@
     tokenClient.requestAccessToken({ prompt: 'consent' });
   }
 
-  function enableDemoMode() {
-    isDemo = true;
-    accessToken = 'demo_token';
-    userProfile = { name: 'សិស្សគំរូ (Demo)', email: 'student.demo@gmail.com' };
-    localStorage.setItem('edu_demo_mode', 'true');
-    localStorage.setItem('edu_user_profile', JSON.stringify(userProfile));
-    updateAuthUI();
-    showToast('កំពុងប្រើប្រាស់ក្នុង Demo Mode');
-  }
-
   function updateAuthUI() {
     const dot = document.getElementById('cloudDot');
     const statusBox = document.getElementById('connectedStatus');
-    if (accessToken || isDemo) {
+    if (accessToken) {
       dot.classList.add('connected');
       statusBox.style.display = 'block';
       if (userProfile) {
@@ -918,8 +891,8 @@
   }
 
   function triggerMediaUpload() {
-    if (!accessToken && !isDemo) {
-      showToast('សូមភ្ជាប់ Gmail ឬចុច Demo Mode ជាមុនសិន!');
+    if (!accessToken) {
+      showToast('សូម Log in Gmail ជាមុនសិន!');
       switchTab('account');
       return;
     }
@@ -956,7 +929,7 @@
 
   function renderPreviewGrid() {
     const grid = document.getElementById('previewGrid');
-    grid.innerHTML = selectedImages.map((src, idx) => `
+    grid.innerHTML = selectedImages.map((src) => `
       <div class="preview-item">
         <img src="${src}" style="filter: ${getCssFilter()}">
       </div>
@@ -982,7 +955,7 @@
 
   // Generate PDF & Upload to Google Drive
   async function generateAndUploadPDF() {
-    if (!accessToken && !isDemo) {
+    if (!accessToken) {
       closeModal('scanModal');
       switchTab('account');
       showToast('សូម Log in Gmail ជាមុនសិន!');
@@ -1057,11 +1030,6 @@
 
   // Upload to Google Drive & Set Public Link
   async function uploadToGoogleDrive(blob, fileName, mimeType) {
-    if (isDemo) {
-      await new Promise(r => setTimeout(r, 1000));
-      return `https://drive.google.com/file/d/DEMO_${Date.now()}/view?usp=sharing`;
-    }
-
     const metadata = {
       name: fileName,
       mimeType: mimeType
@@ -1077,7 +1045,11 @@
       body: form
     });
 
-    if (!uploadRes.ok) throw new Error('Token អស់សុពលភាព សូមភ្ជាប់ Gmail ម្តងទៀត');
+    if (!uploadRes.ok) {
+      localStorage.removeItem('edu_gdrive_token');
+      accessToken = null;
+      throw new Error('សូមចូលផ្ទាំង គណនីខ្ញុំ ដើម្បី Log in Gmail ម្តងទៀត');
+    }
     const fileData = await uploadRes.json();
 
     // Set permission: Anyone with link can view
