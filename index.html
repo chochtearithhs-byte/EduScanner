@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>EduScanner - កម្មវិធីស្កេនឯកសារសិស្ស</title>
+  
+  <!-- PWA Manifest & Mobile Meta -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#19b89c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/337/337946.png">
+
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- jsPDF & Google Identity Services -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    :root {
+      --primary: #19b89c;
+      --primary-dark: #13967f;
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text-main: #1f2937;
+      --text-sub: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Kantumruy Pro', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #e2e8f0;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background-color: var(--bg);
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 85px;
+      box-shadow: 0 0 25px rgba(0,0,0,0.08);
+      overflow-x: hidden;
+    }
+
+    /* Top Header */
+    .top-header {
+      background: var(--card);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+
+    .search-box {
+      flex: 1;
+      background: #f1f3f6;
+      border-radius: 20px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box i {
+      color: #9ca3af;
+      font-size: 14px;
+    }
+
+    .search-box input {
+      border: none;
+      background: transparent;
+      outline: none;
+      width: 100%;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cloud-btn {
+      position: relative;
+      background: none;
+      border: none;
+      font-size: 20px;
+      color: #3b82f6;
+      cursor: pointer;
+    }
+
+    .cloud-dot {
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ef4444;
+    }
+
+    .cloud-dot.connected {
+      background: #10b981;
+    }
+
+    .user-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      overflow: hidden;
+    }
+
+    .user-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* Quick Tools Grid */
+    .tools-section {
+      background: var(--card);
+      padding: 16px 12px;
+      margin-bottom: 10px;
+      border-bottom-left-radius: 16px;
+      border-bottom-right-radius: 16px;
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px 8px;
+    }
+
+    .tool-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .tool-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: transform 0.15s;
+    }
+
+    .tool-item:active .tool-icon {
+      transform: scale(0.92);
+    }
+
+    .tool-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-main);
+      line-height: 1.25;
+    }
+
+    /* Banner Install App */
+    #installBanner {
+      display: none;
+      background: linear-gradient(135deg, #19b89c, #0d9488);
+      color: white;
+      margin: 10px 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(25, 184, 156, 0.25);
+    }
+
+    #installBanner button {
+      background: white;
+      color: var(--primary-dark);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Recents Section */
+    .section-header {
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .view-all {
+      font-size: 12px;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .doc-list {
+      padding: 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .doc-card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+
+    .doc-top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .doc-thumb {
+      width: 54px;
+      height: 66px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .doc-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .doc-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .doc-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-bottom: 4px;
+    }
+
+    .doc-meta {
+      font-size: 11px;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-drive {
+      background: #ecfdf5;
+      color: #059669;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .doc-actions {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f3f4f6;
+    }
+
+    .doc-btn {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .doc-btn:active {
+      background: #e2e8f0;
+    }
+
+    /* Floating Camera Button */
+    .fab-camera {
+      position: fixed;
+      bottom: 76px;
+      right: max(20px, calc(50% - 220px));
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      box-shadow: 0 4px 14px rgba(25, 184, 156, 0.45);
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 60;
+      transition: transform 0.2s;
+    }
+
+    .fab-camera:active {
+      transform: scale(0.92);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 0 10px;
+      z-index: 50;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-sub);
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .nav-item i {
+      font-size: 18px;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Views */
+    .view-pane {
+      display: none;
+    }
+
+    .view-pane.active {
+      display: block;
+    }
+
+    /* Account Card */
+    .account-card {
+      background: var(--card);
+      margin: 14px;
+      padding: 18px;
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+
+    .input-group {
+      margin-top: 12px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-google {
+      width: 100%;
+      background: #ffffff;
+      color: #374151;
+      border: 1px solid #d1d5db;
+      padding: 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Modals */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      background: var(--card);
+      width: 100%;
+      max-width: 480px;
+      max-height: 92vh;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+
+    .preview-item {
+      position: relative;
+      aspect-ratio: 3/4;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin: 10px 0;
+      overflow-x: auto;
+    }
+
+    .filter-chip {
+      padding: 6px 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      background: #f8fafc;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1f2937;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 24px;
+      font-size: 12px;
+      z-index: 200;
+      display: none;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- Top Bar -->
+  <header class="top-header">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="ស្វែងរកឯកសារ PDF ឬ វីដេអូ..." oninput="renderDocs()">
+    </div>
+    <div class="header-actions">
+      <button class="cloud-btn" onclick="switchTab('account')" title="ស្ថានភាព Google Drive">
+        <i class="fas fa-cloud"></i>
+        <span class="cloud-dot" id="cloudDot"></span>
+      </button>
+      <div class="user-badge" id="headerAvatar" onclick="switchTab('account')">ស</div>
+    </div>
+  </header>
+
+  <!-- Install App Banner -->
+  <div id="installBanner">
+    <div style="font-size: 12px;">
+      <strong>ដំឡើងកម្មវិធី EduScanner</strong><br>
+      <span style="opacity: 0.9; font-size: 11px;">ដាក់លើអេក្រង់ទូរសព្ទដើម្បីប្រើបានលឿន</span>
+    </div>
+    <button id="installBtn">ដំឡើងឥឡូវ</button>
+  </div>
+
+  <!-- TAB 1: HOME -->
+  <div id="tab-home" class="view-pane active">
+    <section class="tools-section">
+      <div class="tools-grid">
+        <div class="tool-item" onclick="triggerCamera()">
+          <div class="tool-icon" style="background: #e6f8f5; color: #19b89c;">
+            <i class="fas fa-expand"></i>
+          </div>
+          <span class="tool-label">ស្កេនឯកសារ</span>
+        </div>
+
+        <div class="tool-item" onclick="triggerGallery()">
+          <div class="tool-icon" style="background: #fef2f2; color: #ef4444;">
+            <i class="fas fa-file-pdf"></i>
+          </div>
+          <span class="tool-label">បង្កើត PDF</span>
+        </div>
+
+        <div class="tool-item" onclick="triggerGallery()">
+          <div class="tool-icon" style="background: #eff6ff; color: #3b82f6;">
+            <i class="fas fa-images"></i>
+          </div>
+          <span class="tool-label">បញ្ចូលរូបភាព</span>
+        </div>
+
+        <div class="tool-item" onclick="triggerMediaUpload()">
+          <div class="tool-icon" style="background: #f5f3ff; color: #8b5cf6;">
+            <i class="fas fa-cloud-upload-alt"></i>
+          </div>
+          <span class="tool-label">បង្ហោះ PDF/វីដេអូ</span>
+        </div>
+
+        <div class="tool-item" onclick="triggerCamera()">
+          <div class="tool-icon" style="background: #ecfdf5; color: #10b981;">
+            <i class="fas fa-id-card"></i>
+          </div>
+          <span class="tool-label">ស្កេនកាតសិស្ស</span>
+        </div>
+
+        <div class="tool-item" onclick="triggerMediaUpload()">
+          <div class="tool-icon" style="background: #fffbeb; color: #f59e0b;">
+            <i class="fas fa-video"></i>
+          </div>
+          <span class="tool-label">វីដេអូយក Link</span>
+        </div>
+
+        <div class="tool-item" onclick="switchTab('files')">
+          <div class="tool-icon" style="background: #f0fdf4; color: #16a34a;">
+            <i class="fab fa-google-drive"></i>
+          </div>
+          <span class="tool-label">Drive ផ្ទាល់ខ្លួន</span>
+        </div>
+
+        <div class="tool-item" onclick="switchTab('account')">
+          <div class="tool-icon" style="background: #f3f4f6; color: #4b5563;">
+            <i class="fas fa-user-cog"></i>
+          </div>
+          <span class="tool-label">ភ្ជាប់ Gmail</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <span class="section-title">ឯកសារថ្មីៗ (Recents)</span>
+      <span class="view-all" onclick="switchTab('files')">មើលទាំងអស់ ></span>
+    </div>
+
+    <div class="doc-list" id="recentDocList"></div>
+  </div>
+
+  <!-- TAB 2: FILES -->
+  <div id="tab-files" class="view-pane">
+    <div class="section-header">
+      <span class="section-title">ឯកសារទាំងអស់ក្នុង Google Drive</span>
+    </div>
+    <div class="doc-list" id="allDocList"></div>
+  </div>
+
+  <!-- TAB 3: TOOLS -->
+  <div id="tab-tools" class="view-pane">
+    <div class="account-card">
+      <h3 style="font-size: 16px; margin-bottom: 8px;">ឧបករណ៍គ្រប់គ្រងឯកសារសិស្ស</h3>
+      <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 14px;">
+        រាល់ឯកសារដែលបានស្កេន ឬបង្ហោះ នឹងរក្សាទុកក្នុងថត <strong>EduScanner_Student_Files</strong> នៅក្នុង Google Drive ផ្ទាល់ខ្លួនរបស់សិស្ស ហើយបង្កើត Link សាធារណៈដោយស្វ័យប្រវត្តិ។
+      </p>
+      <button class="btn-primary" onclick="triggerCamera()">
+        <i class="fas fa-camera"></i> ថតរូបស្កេនបំប្លែងជា PDF
+      </button>
+      <button class="btn-google" onclick="triggerMediaUpload()">
+        <i class="fas fa-file-video" style="color: #8b5cf6;"></i> ជ្រើសរើស PDF ឬ វីដេអូ ដើម្បីទាញ Link
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 4: ACCOUNT (GMAIL & DRIVE SETUP) -->
+  <div id="tab-account" class="view-pane">
+    <div class="account-card">
+      <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
+        <div class="user-badge" style="width: 48px; height: 48px; font-size: 18px;" id="profileAvatar">ស</div>
+        <div>
+          <h3 style="font-size: 15px;" id="profileName">មិនទាន់ភ្ជាប់គណនី Gmail</h3>
+          <p style="font-size: 12px; color: var(--text-sub);" id="profileEmail">សូមភ្ជាប់គណនី Google Drive របស់សិស្ស</p>
+        </div>
+      </div>
+
+      <div id="connectedStatus" style="display: none; background: #ecfdf5; color: #065f46; padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 12px;">
+        <i class="fas fa-check-circle"></i> បានភ្ជាប់ជាមួយ Google Drive រួចរាល់! ឯកសារនឹងរក្សាទុកចូល Drive ផ្ទាល់ខ្លួន។
+      </div>
+
+      <div class="input-group">
+        <label>Google OAuth Client ID (ផ្តល់ដោយលោកគ្រូ)</label>
+        <input type="text" id="clientIdInput" placeholder="បញ្ចូល Client ID (ឧ. 123456-abc.apps.googleusercontent.com)">
+      </div>
+
+      <button class="btn-google" onclick="connectGoogleDrive()">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="18" alt="Google">
+        Log in Gmail & ភ្ជាប់ Google Drive
+      </button>
+
+      <button class="btn-primary" style="background: #4b5563;" onclick="enableDemoMode()">
+        <i class="fas fa-play-circle"></i> សាកល្បងប្រើប្រាស់ (Demo Mode)
+      </button>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImagesSelected(this.files)">
+  <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="handleImagesSelected(this.files)">
+  <input type="file" id="mediaInput" accept="application/pdf,video/*" style="display:none" onchange="handleDirectMediaUpload(this.files)">
+
+  <!-- Floating Camera Button -->
+  <button class="fab-camera" onclick="triggerCamera()" title="ថតស្កេនឯកសារ">
+    <i class="fas fa-camera"></i>
+  </button>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" data-tab="home" onclick="switchTab('home')">
+      <i class="fas fa-home"></i>
+      <span>ទំព័រដើម</span>
+    </div>
+    <div class="nav-item" data-tab="files" onclick="switchTab('files')">
+      <i class="fas fa-folder"></i>
+      <span>ឯកសារ</span>
+    </div>
+    <div class="nav-item" data-tab="tools" onclick="switchTab('tools')">
+      <i class="fas fa-th-large"></i>
+      <span>ឧបករណ៍</span>
+    </div>
+    <div class="nav-item" data-tab="account" onclick="switchTab('account')">
+      <i class="fas fa-user"></i>
+      <span>គណនីខ្ញុំ</span>
+    </div>
+  </nav>
+</div>
+
+<!-- Scan & Create PDF Modal -->
+<div class="modal-overlay" id="scanModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 style="font-size: 16px;">រៀបចំឯកសារ PDF</h3>
+      <button onclick="closeModal('scanModal')" style="border:none; background:none; font-size:20px;">&times;</button>
+    </div>
+
+    <div class="input-group" style="margin-top:0;">
+      <label>ឈ្មោះឯកសារ</label>
+      <input type="text" id="docNameInput" value="កិច្ចការសិស្ស_EduScanner">
+    </div>
+
+    <div class="filter-bar">
+      <button class="filter-chip active" onclick="setFilter('none', this)">ពណ៌ដើម</button>
+      <button class="filter-chip" onclick="setFilter('magic', this)">Magic Color (ច្បាស់)</button>
+      <button class="filter-chip" onclick="setFilter('bw', this)">ស-ខ្មៅ (ឯកសារ)</button>
+    </div>
+
+    <div class="preview-grid" id="previewGrid"></div>
+
+    <button class="btn-google" onclick="triggerGallery()">
+      <i class="fas fa-plus"></i> បន្ថែមទំព័ររូបភាពទៀត
+    </button>
+
+    <button class="btn-primary" id="savePdfBtn" onclick="generateAndUploadPDF()">
+      <i class="fas fa-cloud-upload-alt"></i> បង្កើត PDF & រក្សាទុកចូល Drive
+    </button>
+  </div>
+</div>
+
+<!-- Share Link Modal -->
+<div class="modal-overlay" id="shareModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 style="font-size: 16px;">ចែករំលែក Link ឯកសារ</h3>
+      <button onclick="closeModal('shareModal')" style="border:none; background:none; font-size:20px;">&times;</button>
+    </div>
+    <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 10px;">
+      អ្នកដែលទទួលបាន Link នេះអាចចុចពិនិត្យមើលឯកសារ PDF ឬ វីដេអូ បានភ្លាមៗ៖
+    </p>
+    <div class="input-group">
+      <input type="text" id="shareLinkInput" readonly style="background:#f8fafc; color:#2563eb;">
+    </div>
+    <button class="btn-primary" onclick="copyShareLink()">
+      <i class="fas fa-copy"></i> ចម្លង Link (Copy Link)
+    </button>
+    <a id="telegramShareBtn" href="#" target="_blank" class="btn-google" style="text-decoration:none; color:#0088cc; border-color:#0088cc;">
+      <i class="fab fa-telegram-plane"></i> ផ្ញើទៅកាន់ Telegram
+    </a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // State Management
+  let accessToken = localStorage.getItem('edu_gdrive_token') || null;
+  let isDemo = localStorage.getItem('edu_demo_mode') === 'true';
+  let userProfile = JSON.parse(localStorage.getItem('edu_user_profile') || 'null');
+  let documents = JSON.parse(localStorage.getItem('edu_documents') || '[]');
+  let selectedImages = [];
+  let currentFilter = 'none';
+  let deferredPrompt = null;
+
+  // Initialize App
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedClientId = localStorage.getItem('edu_client_id');
+    if (savedClientId) document.getElementById('clientIdInput').value = savedClientId;
+    updateAuthUI();
+    renderDocs();
+  });
+
+  // PWA Install Prompt
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const banner = document.getElementById('installBanner');
+    banner.style.display = 'flex';
+    document.getElementById('installBtn').onclick = async () => {
+      banner.style.display = 'none';
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    };
+  });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 3000);
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll('.view-pane').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    document.querySelector(`.nav-item[data-tab="${tabName}"]`).classList.add('active');
+  }
+
+  // Google Drive OAuth Login
+  function connectGoogleDrive() {
+    const clientId = document.getElementById('clientIdInput').value.trim();
+    if (!clientId) {
+      showToast('សូមបញ្ចូល Google Client ID ជាមុនសិន!');
+      return;
+    }
+    localStorage.setItem('edu_client_id', clientId);
+
+    const tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
+      callback: async (response) => {
+        if (response.error) {
+          showToast('ការភ្ជាប់បរាជ័យ៖ ' + response.error);
+          return;
+        }
+        accessToken = response.access_token;
+        isDemo = false;
+        localStorage.setItem('edu_gdrive_token', accessToken);
+        localStorage.setItem('edu_demo_mode', 'false');
+
+        // Fetch User Info
+        const res = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+          headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        userProfile = await res.json();
+        localStorage.setItem('edu_user_profile', JSON.stringify(userProfile));
+        updateAuthUI();
+        showToast('បានភ្ជាប់គណនី Gmail & Google Drive ជោគជ័យ!');
+      }
+    });
+    tokenClient.requestAccessToken({ prompt: 'consent' });
+  }
+
+  function enableDemoMode() {
+    isDemo = true;
+    accessToken = 'demo_token';
+    userProfile = { name: 'សិស្សគំរូ (Demo)', email: 'student.demo@gmail.com' };
+    localStorage.setItem('edu_demo_mode', 'true');
+    localStorage.setItem('edu_user_profile', JSON.stringify(userProfile));
+    updateAuthUI();
+    showToast('កំពុងប្រើប្រាស់ក្នុង Demo Mode');
+  }
+
+  function updateAuthUI() {
+    const dot = document.getElementById('cloudDot');
+    const statusBox = document.getElementById('connectedStatus');
+    if (accessToken || isDemo) {
+      dot.classList.add('connected');
+      statusBox.style.display = 'block';
+      if (userProfile) {
+        document.getElementById('profileName').textContent = userProfile.name || 'គណនីសិស្ស';
+        document.getElementById('profileEmail').textContent = userProfile.email || '';
+        if (userProfile.picture) {
+          const imgHtml = `<img src="${userProfile.picture}" alt="Avatar">`;
+          document.getElementById('headerAvatar').innerHTML = imgHtml;
+          document.getElementById('profileAvatar').innerHTML = imgHtml;
+        }
+      }
+    }
+  }
+
+  // File Triggers
+  function triggerCamera() {
+    selectedImages = [];
+    document.getElementById('cameraInput').click();
+  }
+
+  function triggerGallery() {
+    document.getElementById('galleryInput').click();
+  }
+
+  function triggerMediaUpload() {
+    if (!accessToken && !isDemo) {
+      showToast('សូមភ្ជាប់ Gmail ឬចុច Demo Mode ជាមុនសិន!');
+      switchTab('account');
+      return;
+    }
+    document.getElementById('mediaInput').click();
+  }
+
+  function handleImagesSelected(files) {
+    if (!files || files.length === 0) return;
+    Array.from(files).forEach(file => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        selectedImages.push(e.target.result);
+        renderPreviewGrid();
+      };
+      reader.readAsDataURL(file);
+    });
+    const now = new Date();
+    document.getElementById('docNameInput').value = `EduScan_${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${now.getHours()}${now.getMinutes()}`;
+    document.getElementById('scanModal').classList.add('open');
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    renderPreviewGrid();
+  }
+
+  function getCssFilter() {
+    if (currentFilter === 'magic') return 'contrast(1.35) brightness(1.08) saturate(1.2)';
+    if (currentFilter === 'bw') return 'grayscale(1) contrast(1.6) brightness(1.1)';
+    return 'none';
+  }
+
+  function renderPreviewGrid() {
+    const grid = document.getElementById('previewGrid');
+    grid.innerHTML = selectedImages.map((src, idx) => `
+      <div class="preview-item">
+        <img src="${src}" style="filter: ${getCssFilter()}">
+      </div>
+    `).join('');
+  }
+
+  // Process image with canvas filter
+  function applyFilterToImage(dataUrl) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx.filter = getCssFilter();
+        ctx.drawImage(img, 0, 0);
+        resolve(canvas.toDataURL('image/jpeg', 0.85));
+      };
+      img.src = dataUrl;
+    });
+  }
+
+  // Generate PDF & Upload to Google Drive
+  async function generateAndUploadPDF() {
+    if (!accessToken && !isDemo) {
+      closeModal('scanModal');
+      switchTab('account');
+      showToast('សូម Log in Gmail ជាមុនសិន!');
+      return;
+    }
+
+    const btn = document.getElementById('savePdfBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> កំពុងបង្កើត PDF & បញ្ជូនទៅ Drive...';
+
+    try {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+      const docName = (document.getElementById('docNameInput').value.trim() || 'EduScanner_Doc') + '.pdf';
+
+      for (let i = 0; i < selectedImages.length; i++) {
+        if (i > 0) pdf.addPage();
+        const filteredData = await applyFilterToImage(selectedImages[i]);
+        pdf.addImage(filteredData, 'JPEG', 10, 10, 190, 277);
+      }
+
+      const pdfBlob = pdf.output('blob');
+      const shareLink = await uploadToGoogleDrive(pdfBlob, docName, 'application/pdf');
+
+      saveDocumentRecord({
+        id: Date.now(),
+        name: docName,
+        type: 'PDF',
+        pages: selectedImages.length,
+        date: new Date().toLocaleString('km-KH'),
+        thumb: selectedImages[0],
+        link: shareLink
+      });
+
+      closeModal('scanModal');
+      showToast('រក្សាទុក PDF ចូល Google Drive ជោគជ័យ!');
+      openShareModal(shareLink);
+    } catch (err) {
+      showToast('មានបញ្ហា៖ ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> បង្កើត PDF & រក្សាទុកចូល Drive';
+    }
+  }
+
+  // Direct PDF or Video Upload
+  async function handleDirectMediaUpload(files) {
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    showToast('កំពុងបង្ហោះឯកសារចូល Google Drive...');
+
+    try {
+      const shareLink = await uploadToGoogleDrive(file, file.name, file.type);
+      const isVideo = file.type.startsWith('video/');
+
+      saveDocumentRecord({
+        id: Date.now(),
+        name: file.name,
+        type: isVideo ? 'VIDEO' : 'PDF',
+        pages: 1,
+        date: new Date().toLocaleString('km-KH'),
+        thumb: null,
+        link: shareLink
+      });
+
+      showToast('បង្ហោះរួចរាល់ និងទទួលបាន Link!');
+      openShareModal(shareLink);
+    } catch (err) {
+      showToast('បង្ហោះបរាជ័យ៖ ' + err.message);
+    }
+  }
+
+  // Upload to Google Drive & Set Public Link
+  async function uploadToGoogleDrive(blob, fileName, mimeType) {
+    if (isDemo) {
+      await new Promise(r => setTimeout(r, 1000));
+      return `https://drive.google.com/file/d/DEMO_${Date.now()}/view?usp=sharing`;
+    }
+
+    const metadata = {
+      name: fileName,
+      mimeType: mimeType
+    };
+
+    const form = new FormData();
+    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+    form.append('file', blob);
+
+    const uploadRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${accessToken}` },
+      body: form
+    });
+
+    if (!uploadRes.ok) throw new Error('Token អស់សុពលភាព សូមភ្ជាប់ Gmail ម្តងទៀត');
+    const fileData = await uploadRes.json();
+
+    // Set permission: Anyone with link can view
+    await fetch(`https://www.googleapis.com/drive/v3/files/${fileData.id}/permissions`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ role: 'reader', type: 'anyone' })
+    });
+
+    return fileData.webViewLink;
+  }
+
+  function saveDocumentRecord(doc) {
+    documents.unshift(doc);
+    localStorage.setItem('edu_documents', JSON.stringify(documents));
+    renderDocs();
+  }
+
+  function renderDocs() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = documents.filter(d => d.name.toLowerCase().includes(query));
+
+    const html = filtered.length === 0
+      ? `<div style="text-align:center; padding:40px 20px; color:#9ca3af; font-size:13px;">
+           <i class="fas fa-folder-open" style="font-size:36px; margin-bottom:10px; display:block;"></i>
+           មិនទាន់មានឯកសារទេ។ ចុចប៊ូតុងកាមេរ៉ាខាងក្រោមដើម្បីចាប់ផ្តើម!
+         </div>`
+      : filtered.map(doc => `
+        <div class="doc-card">
+          <div class="doc-top">
+            <div class="doc-thumb">
+              ${doc.thumb
+                ? `<img src="${doc.thumb}">`
+                : `<i class="fas ${doc.type === 'VIDEO' ? 'fa-file-video' : 'fa-file-pdf'}" style="font-size:24px; color:${doc.type === 'VIDEO' ? '#8b5cf6' : '#ef4444'};"></i>`
+              }
+            </div>
+            <div class="doc-info">
+              <div class="doc-title">${doc.name}</div>
+              <div class="doc-meta">
+                <span>${doc.date}</span>
+                <span class="badge-drive"><i class="fab fa-google-drive"></i> Drive</span>
+              </div>
+            </div>
+          </div>
+          <div class="doc-actions">
+            <button class="doc-btn" onclick="openShareModal('${doc.link}')">
+              <i class="fas fa-link" style="color:#19b89c;"></i> យក Link
+            </button>
+            <button class="doc-btn" onclick="window.open('${doc.link}', '_blank')">
+              <i class="fas fa-eye" style="color:#3b82f6;"></i> ពិនិត្យមើល
+            </button>
+            <button class="doc-btn" onclick="deleteDoc(${doc.id})">
+              <i class="fas fa-trash" style="color:#ef4444;"></i> លុប
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+    document.getElementById('recentDocList').innerHTML = html;
+    document.getElementById('allDocList').innerHTML = html;
+  }
+
+  function deleteDoc(id) {
+    documents = documents.filter(d => d.id !== id);
+    localStorage.setItem('edu_documents', JSON.stringify(documents));
+    renderDocs();
+    showToast('បានលុបចេញពីបញ្ជី');
+  }
+
+  function openShareModal(link) {
+    document.getElementById('shareLinkInput').value = link;
+    document.getElementById('telegramShareBtn').href = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent('សូមពិនិត្យមើលឯកសាររបស់ខ្ញុំ៖')}`;
+    document.getElementById('shareModal').classList.add('open');
+  }
+
+  function copyShareLink() {
+    const input = document.getElementById('shareLinkInput');
+    input.select();
+    navigator.clipboard.writeText(input.value);
+    showToast('បានចម្លង Link រួចរាល់!');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Register PWA Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(reg => console.log('EduScanner PWA Ready:', reg.scope))
+        .catch(err => console.log('PWA Registration Failed:', err));
+    });
+  }
+</script>
+</body>
+</html>
