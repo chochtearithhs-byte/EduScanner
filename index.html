@@ -477,7 +477,7 @@
       position: fixed;
       inset: 0;
       background: rgba(0,0,0,0.7);
-      z-index: 100;
+      z-index: 180;
       align-items: flex-end;
       justify-content: center;
     }
@@ -505,7 +505,7 @@
     }
 
     /* =======================================================
-       CAMSCANNER DARK STUDIO EDITOR (ដូចរូបភាពគំរូ)
+       CAMSCANNER DARK STUDIO EDITOR
     ======================================================= */
     .studio-modal {
       display: none;
@@ -529,6 +529,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      position: relative;
     }
 
     .studio-title-wrap {
@@ -548,6 +549,27 @@
       font-weight: 500;
       width: 100%;
       outline: none;
+    }
+
+    /* ប៊ូតុង Add រូបភាពបន្ថែម */
+    .studio-add-btn {
+      background: rgba(25, 184, 156, 0.16);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .studio-add-btn:active {
+      background: var(--primary);
+      color: #ffffff;
     }
 
     .studio-stage {
@@ -599,7 +621,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       padding: 8px 16px;
     }
 
@@ -888,7 +910,7 @@
   <!-- Install App Banner -->
   <div id="installBanner">
     <div style="font-size: 12px;">
-      <strong>Install the EduScan appr</strong><br>
+      <strong>Install the EduScan app</strong><br>
       <span style="opacity: 0.9; font-size: 11px;">Place on phone screen for quick access</span>
     </div>
     <button id="installBtn">Install now</button>
@@ -898,7 +920,7 @@
   <div id="tab-home" class="view-pane active">
     <section class="tools-section">
       <div class="tools-grid">
-        <div class="tool-item" onclick="triggerCamera()">
+        <div class="tool-item" onclick="triggerCamera(true)">
           <div class="tool-icon" style="background: #e6f8f5; color: #19b89c;">
             <i class="fas fa-expand"></i>
           </div>
@@ -926,7 +948,7 @@
           <span class="tool-label">Upload Video</span>
         </div>
 
-        <div class="tool-item" onclick="triggerCamera()">
+        <div class="tool-item" onclick="triggerCamera(true)">
           <div class="tool-icon" style="background: #ecfdf5; color: #10b981;">
             <i class="fas fa-id-card"></i>
           </div>
@@ -979,7 +1001,7 @@
       <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 14px;">
         Scan documents with corner alignment, convert PDFs to images, or upload videos to Google Drive to generate a public link.
       </p>
-      <button class="btn-primary" onclick="triggerCamera()">
+      <button class="btn-primary" onclick="triggerCamera(true)">
         <i class="fas fa-camera"></i> Scan & Align Documents
       </button>
       <button class="btn-google" onclick="triggerPdfToImage()">
@@ -1029,7 +1051,7 @@
   <input type="file" id="videoInput" accept="video/*" style="display:none" onchange="handleVideoFileChosen(this.files)">
 
   <!-- Floating Camera Button -->
-  <button class="fab-camera" onclick="triggerCamera()" title="Scan documents">
+  <button class="fab-camera" onclick="triggerCamera(true)" title="Scan documents">
     <i class="fas fa-camera"></i>
   </button>
 
@@ -1041,11 +1063,11 @@
     </div>
     <div class="nav-item" data-tab="files" onclick="switchTab('files')">
       <i class="fas fa-folder"></i>
-      <span>documents</span>
+      <span>Documents</span>
     </div>
     <div class="nav-item" data-tab="tools" onclick="switchTab('tools')">
       <i class="fas fa-th-large"></i>
-      <span>Tool</span>
+      <span>Tools</span>
     </div>
     <div class="nav-item" data-tab="account" onclick="switchTab('account')">
       <i class="fas fa-user"></i>
@@ -1067,8 +1089,9 @@
       <input type="text" id="docNameInput" value="EduScan_2026">
       <i class="fas fa-pen" style="font-size:12px; color:#9ca3af;"></i>
     </div>
-    <button onclick="triggerGallery(false)" style="background:none; border:none; color:var(--primary); font-size:14px; font-weight:600; cursor:pointer;">
-      Add
+    <!-- ប៊ូតុង Add រូបភាពបន្ថែម -->
+    <button class="studio-add-btn" onclick="openAddMoreModal()">
+      <i class="fas fa-plus"></i> Add
     </button>
   </div>
 
@@ -1094,12 +1117,15 @@
       ontouchstart="toggleCompare(true)" ontouchend="toggleCompare(false)">
       <i class="fas fa-columns"></i> Compare
     </button>
+    <button class="compare-pill" onclick="openAddMoreModal()" style="color: var(--primary);">
+      <i class="fas fa-plus-circle"></i> + Page
+    </button>
   </div>
 
   <!-- Filter Thumbnail Strip -->
   <div class="filter-strip" id="filterStrip"></div>
 
-  <!-- Bottom Toolbar (Like the sample picture) -->
+  <!-- Bottom Toolbar -->
   <div class="studio-bottombar">
     <button class="studio-tool-btn" onclick="retakeCurrentPage()">
       <i class="fas fa-camera"></i>
@@ -1119,6 +1145,25 @@
     </button>
     <button class="studio-confirm-btn" id="savePdfBtn" onclick="generateAndUploadPDF()" title="Save PDF to Drive">
       <i class="fas fa-check"></i>
+    </button>
+  </div>
+</div>
+
+<!-- MODAL ជ្រើសរើសបន្ថែមរូបភាព (Camera ឬ Gallery) -->
+<div class="modal-overlay" id="addMoreModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 style="font-size: 16px;"><i class="fas fa-images" style="color:var(--primary);"></i> បន្ថែមរូបភាព / ទំព័របន្ថែម</h3>
+      <button onclick="closeModal('addMoreModal')" style="border:none; background:none; font-size:22px;">&times;</button>
+    </div>
+    <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 12px;">
+      ជ្រើសរើសវិធីបន្ថែមរូបភាពចូលទៅក្នុងឯកសារបច្ចុប្បន្ន៖
+    </p>
+    <button class="btn-primary" onclick="closeModal('addMoreModal'); triggerCamera(false);">
+      <i class="fas fa-camera"></i> ថតរូបបន្ថែម (Camera)
+    </button>
+    <button class="btn-google" onclick="closeModal('addMoreModal'); triggerGallery(false);">
+      <i class="fas fa-photo-video" style="color:var(--primary);"></i> ជ្រើសរើសពីទូរស័ព្ទ (Gallery - អាចរើសច្រើនសន្លឹក)
     </button>
   </div>
 </div>
@@ -1205,8 +1250,8 @@
 <!-- Share Link Modal -->
 <div class="modal-overlay" id="shareModal">
   <div class="modal-sheet">
-    <div class="modal-header">Share file link
-      <h3 style="font-size: 16px;"></h3>
+    <div class="modal-header">
+      <h3 style="font-size: 16px;">Share file link</h3>
       <button onclick="closeModal('shareModal')" style="border:none; background:none; font-size:20px;">&times;</button>
     </div>
     <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 10px;">
@@ -1216,7 +1261,7 @@
       <input type="text" id="shareLinkInput" readonly style="background:#f8fafc; color:#2563eb;">
     </div>
     <button class="btn-primary" onclick="copyShareLink()">
-      <i class="fas fa-copy"></i>Copy Link
+      <i class="fas fa-copy"></i> Copy Link
     </button>
     <a id="telegramShareBtn" href="#" target="_blank" class="btn-google" style="text-decoration:none; color:#0088cc; border-color:#0088cc;">
       <i class="fab fa-telegram-plane"></i> Send to Telegram
@@ -1257,7 +1302,7 @@
   let corners = [];
   let draggingCorner = -1;
 
-  // Filter Definitions (ដូច CamScanner)
+  // Filter Definitions
   const FILTERS = [
     { id: 'none', name: 'Original', css: 'none' },
     { id: 'enhance', name: 'Enhance', css: 'contrast(1.28) brightness(1.06) saturate(1.12)' },
@@ -1313,7 +1358,7 @@
       scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
       callback: async (response) => {
         if (response.error) {
-          showToast('Connection failed:' + response.error);
+          showToast('Connection failed: ' + response.error);
           return;
         }
         accessToken = response.access_token;
@@ -1352,9 +1397,11 @@
   // ==========================================
   // CAMERA, GALLERY & STUDIO EDITOR
   // ==========================================
-  function triggerCamera() {
-    pages = [];
-    currentPageIdx = 0;
+  function triggerCamera(reset = true) {
+    if (reset) {
+      pages = [];
+      currentPageIdx = 0;
+    }
     document.getElementById('cameraInput').value = '';
     document.getElementById('cameraInput').click();
   }
@@ -1366,6 +1413,10 @@
     }
     document.getElementById('galleryInput').value = '';
     document.getElementById('galleryInput').click();
+  }
+
+  function openAddMoreModal() {
+    document.getElementById('addMoreModal').classList.add('open');
   }
 
   function handleImagesSelected(files, autoOpenCrop) {
@@ -1390,6 +1441,9 @@
           }
           document.getElementById('studioModal').classList.add('open');
           renderStudioView();
+          if (startIdx > 0) {
+            showToast(`បានបន្ថែម ${files.length} ទំព័រទៀតរួចរាល់!`);
+          }
           if (autoOpenCrop) {
             openCropModal(currentPageIdx);
           }
@@ -1506,9 +1560,9 @@
 
   async function downloadCurrentPageImage() {
     const page = pages[currentPageIdx];
-    const finalUrl = await renderFilteredImage(page.cropped, page.filter);
+    const finalRes = await renderFilteredImage(page.cropped, page.filter);
     const a = document.createElement('a');
-    a.href = finalUrl;
+    a.href = finalRes.dataUrl;
     a.download = `${document.getElementById('docNameInput').value || 'EduScan'}_Page${currentPageIdx + 1}.jpg`;
     a.click();
     showToast('Downloaded image JPG!');
@@ -1598,7 +1652,6 @@
     ctx.lineWidth = 1;
     for (let t = 1; t <= 2; t++) {
       const f = t / 3;
-      // Vertical-ish grid line
       ctx.beginPath();
       ctx.moveTo(
         (corners[0].x + (corners[1].x - corners[0].x) * f) * canvas.width,
@@ -1610,7 +1663,6 @@
       );
       ctx.stroke();
 
-      // Horizontal-ish grid line
       ctx.beginPath();
       ctx.moveTo(
         (corners[0].x + (corners[3].x - corners[0].x) * f) * canvas.width,
@@ -1636,7 +1688,7 @@
     ctx.closePath();
     ctx.stroke();
 
-    // Draw corner handles + edge midpoint handles
+    // Draw corner handles
     corners.forEach((pt) => {
       const px = pt.x * canvas.width;
       const py = pt.y * canvas.height;
@@ -1709,7 +1761,7 @@
     let outW = Math.round(Math.max(topW, botW));
     let outH = Math.round(Math.max(leftH, rightH));
 
-    const maxDim = 1600;
+    const maxDim = 2000;
     if (outW > maxDim || outH > maxDim) {
       const ratio = Math.min(maxDim / outW, maxDim / outH);
       outW = Math.round(outW * ratio);
@@ -1759,6 +1811,7 @@
     showToast('The file is now aligned neatly!');
   }
 
+  // បម្លែងរូបភាពជាមួយ Filter និងរក្សាទំហំដើម (width & height)
   function renderFilteredImage(dataUrl, filterId) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -1769,13 +1822,19 @@
         const ctx = canvas.getContext('2d');
         ctx.filter = getFilterCss(filterId);
         ctx.drawImage(img, 0, 0);
-        resolve(canvas.toDataURL('image/jpeg', 0.9));
+        resolve({
+          dataUrl: canvas.toDataURL('image/jpeg', 0.92),
+          width: img.width,
+          height: img.height
+        });
       };
       img.src = dataUrl;
     });
   }
 
-  // Generate PDF & Upload to Google Drive
+  // ==========================================
+  // GENERATE PDF (រក្សាទម្រង់ និងសមាមាត្រតាមរូបភាពដើម 100%)
+  // ==========================================
   async function generateAndUploadPDF() {
     if (!accessToken) {
       closeStudioModal();
@@ -1790,13 +1849,31 @@
 
     try {
       const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF('p', 'mm', 'a4');
       const docName = (document.getElementById('docNameInput').value.trim() || 'EduScanner_Doc') + '.pdf';
 
-      for (let i = 0; i < pages.length; i++) {
-        if (i > 0) pdf.addPage();
-        const filteredData = await renderFilteredImage(pages[i].cropped, pages[i].filter);
-        pdf.addImage(filteredData, 'JPEG', 10, 10, 190, 277);
+      // កំណត់ទំហំទំព័រ PDF តាមសមាមាត្ររូបភាពនីមួយៗ (ទទឹងស្តង់ដារ 210mm ហើយកម្ពស់គណនាតាមរូបភាពពិត)
+      const firstPage = await renderFilteredImage(pages[0].cropped, pages[0].filter);
+      const firstWidthMm = 210;
+      const firstHeightMm = (firstPage.height / firstPage.width) * firstWidthMm;
+      const firstOrientation = firstWidthMm >= firstHeightMm ? 'l' : 'p';
+
+      const pdf = new jsPDF({
+        orientation: firstOrientation,
+        unit: 'mm',
+        format: [firstWidthMm, firstHeightMm]
+      });
+
+      pdf.addImage(firstPage.dataUrl, 'JPEG', 0, 0, firstWidthMm, firstHeightMm);
+
+      // បន្ថែមទំព័របន្ទាប់ដោយគណនាតាមទម្រង់រូបភាពនីមួយៗ
+      for (let i = 1; i < pages.length; i++) {
+        const pageData = await renderFilteredImage(pages[i].cropped, pages[i].filter);
+        const pageWidthMm = 210;
+        const pageHeightMm = (pageData.height / pageData.width) * pageWidthMm;
+        const orientation = pageWidthMm >= pageHeightMm ? 'l' : 'p';
+
+        pdf.addPage([pageWidthMm, pageHeightMm], orientation);
+        pdf.addImage(pageData.dataUrl, 'JPEG', 0, 0, pageWidthMm, pageHeightMm);
       }
 
       const pdfBlob = pdf.output('blob');
@@ -1824,7 +1901,7 @@
   }
 
   // ==========================================
-  // PDF TO IMAGES EXTRACTOR (ទាញ File PDF ទៅជារូបភាព)
+  // PDF TO IMAGES EXTRACTOR
   // ==========================================
   function triggerPdfToImage() {
     document.getElementById('pdfToImgInput').value = '';
@@ -1850,11 +1927,11 @@
       const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       const totalPages = pdfDoc.numPages;
 
-      status.textContent = `Found a number ${totalPages} Downloading as image...`;
+      status.textContent = `Found ${totalPages} pages. Converting to images...`;
 
       for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
         const page = await pdfDoc.getPage(pageNum);
-        const viewport = page.getViewport({ scale: 2.0 }); // High quality 2x scale
+        const viewport = page.getViewport({ scale: 2.0 });
         const canvas = document.createElement('canvas');
         canvas.width = viewport.width;
         canvas.height = viewport.height;
@@ -1869,7 +1946,7 @@
         card.innerHTML = `
           <img src="${imgUrl}" alt="Page ${pageNum}">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:11px; font-weight:600;">Page number ${pageNum}</span>
+            <span style="font-size:11px; font-weight:600;">Page ${pageNum}</span>
             <a href="${imgUrl}" download="${file.name.replace('.pdf','')}_Page_${pageNum}.jpg" class="doc-btn" style="padding:4px 8px; text-decoration:none;">
               <i class="fas fa-download" style="color:var(--primary);"></i> Download
             </a>
@@ -1878,10 +1955,10 @@
         grid.appendChild(card);
       }
 
-      status.textContent = `Converted both ${totalPages} You can download each image or edit it further:`;
+      status.textContent = `Converted all ${totalPages} pages. You can download each image or edit further:`;
       editBtn.style.display = 'flex';
     } catch (err) {
-      status.textContent = 'This PDF file cannot be read:' + err.message;
+      status.textContent = 'Cannot read this PDF file: ' + err.message;
     }
   }
 
@@ -1899,7 +1976,7 @@
   }
 
   // ==========================================
-  // UPLOAD VIDEO TO GOOGLE DRIVE (មាន Progress Bar)
+  // UPLOAD VIDEO TO GOOGLE DRIVE
   // ==========================================
   function openVideoUploadModal() {
     if (!accessToken) {
@@ -1944,7 +2021,7 @@
         chosenVideoFile.type || 'video/mp4',
         (pct) => {
           progFill.style.width = pct + '%';
-          progText.textContent = `${pct}% Sending Google Drive...`;
+          progText.textContent = `${pct}% Sending to Google Drive...`;
         }
       );
 
@@ -2023,7 +2100,6 @@
       xhr.onload = async () => {
         if (xhr.status >= 200 && xhr.status < 300) {
           const fileData = JSON.parse(xhr.responseText);
-          // Make file publicly viewable via link
           await fetch(`https://www.googleapis.com/drive/v3/files/${fileData.id}/permissions`, {
             method: 'POST',
             headers: {
@@ -2075,6 +2151,7 @@
               <div class="doc-title">${doc.name}</div>
               <div class="doc-meta">
                 <span>${doc.date}</span>
+                <span>• ${doc.pages} ទំព័រ</span>
                 <span class="badge-drive"><i class="fab fa-google-drive"></i> Drive</span>
               </div>
             </div>
