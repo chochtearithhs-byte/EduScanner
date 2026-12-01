@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>EduScanner Pro - កម្មវិធីស្កេនឯកសារសិស្ស</title>
+  <title>EduScanner Pro - កម្មវិធីស្កេនឯកសារ</title>
   
   <!-- PWA Manifest & Mobile Meta -->
   <link rel="manifest" href="./manifest.json">
@@ -874,24 +874,24 @@
   <header class="top-header">
     <div class="search-box">
       <i class="fas fa-search"></i>
-      <input type="text" id="searchInput" placeholder="ស្វែងរកឯកសារ PDF ឬ វីដេអូ..." oninput="renderDocs()">
+      <input type="text" id="searchInput" placeholder="Search..." oninput="renderDocs()">
     </div>
     <div class="header-actions">
-      <button class="cloud-btn" onclick="switchTab('account')" title="ស្ថានភាព Google Drive">
+      <button class="cloud-btn" onclick="switchTab('account')" title="Google Drive">
         <i class="fas fa-cloud"></i>
         <span class="cloud-dot" id="cloudDot"></span>
       </button>
-      <div class="user-badge" id="headerAvatar" onclick="switchTab('account')">ស</div>
+      <div class="user-badge" id="headerAvatar" onclick="switchTab('account')">S</div>
     </div>
   </header>
 
   <!-- Install App Banner -->
   <div id="installBanner">
     <div style="font-size: 12px;">
-      <strong>ដំឡើងកម្មវិធី EduScanner</strong><br>
-      <span style="opacity: 0.9; font-size: 11px;">ដាក់លើអេក្រង់ទូរសព្ទដើម្បីប្រើបានលឿន</span>
+      <strong>Install the EduScan appr</strong><br>
+      <span style="opacity: 0.9; font-size: 11px;">Place on phone screen for quick access</span>
     </div>
-    <button id="installBtn">ដំឡើងឥឡូវ</button>
+    <button id="installBtn">Install now</button>
   </div>
 
   <!-- TAB 1: HOME -->
@@ -902,21 +902,21 @@
           <div class="tool-icon" style="background: #e6f8f5; color: #19b89c;">
             <i class="fas fa-expand"></i>
           </div>
-          <span class="tool-label">ស្កេនឯកសារ</span>
+          <span class="tool-label">Scan documents</span>
         </div>
 
         <div class="tool-item" onclick="triggerGallery(true)">
           <div class="tool-icon" style="background: #fef2f2; color: #ef4444;">
             <i class="fas fa-file-pdf"></i>
           </div>
-          <span class="tool-label">រូបភាពជា PDF</span>
+          <span class="tool-label">Image as PDF</span>
         </div>
 
         <div class="tool-item" onclick="triggerPdfToImage()">
           <div class="tool-icon" style="background: #fff7ed; color: #ea580c;">
             <i class="fas fa-file-image"></i>
           </div>
-          <span class="tool-label">PDF ជារូបភាព</span>
+          <span class="tool-label">PDF as an image</span>
         </div>
 
         <div class="tool-item" onclick="openVideoUploadModal()">
@@ -930,35 +930,35 @@
           <div class="tool-icon" style="background: #ecfdf5; color: #10b981;">
             <i class="fas fa-id-card"></i>
           </div>
-          <span class="tool-label">ស្កេនកាតសិស្ស</span>
+          <span class="tool-label">Scan student card</span>
         </div>
 
         <div class="tool-item" onclick="triggerPdfDirectUpload()">
           <div class="tool-icon" style="background: #eff6ff; color: #3b82f6;">
             <i class="fas fa-cloud-upload-alt"></i>
           </div>
-          <span class="tool-label">បង្ហោះ PDF</span>
+          <span class="tool-label">Upload PDF</span>
         </div>
 
         <div class="tool-item" onclick="switchTab('files')">
           <div class="tool-icon" style="background: #f0fdf4; color: #16a34a;">
             <i class="fab fa-google-drive"></i>
           </div>
-          <span class="tool-label">Drive ផ្ទាល់ខ្លួន</span>
+          <span class="tool-label">Personal Drive</span>
         </div>
 
         <div class="tool-item" onclick="switchTab('account')">
           <div class="tool-icon" style="background: #f3f4f6; color: #4b5563;">
             <i class="fas fa-user-cog"></i>
           </div>
-          <span class="tool-label">ភ្ជាប់ Gmail</span>
+          <span class="tool-label">Connect Gmail</span>
         </div>
       </div>
     </section>
 
     <div class="section-header">
-      <span class="section-title">ឯកសារថ្មីៗ (Recents)</span>
-      <span class="view-all" onclick="switchTab('files')">មើលទាំងអស់ ></span>
+      <span class="section-title">Recent Documents</span>
+      <span class="view-all" onclick="switchTab('files')">See all ></span>
     </div>
 
     <div class="doc-list" id="recentDocList"></div>
@@ -967,7 +967,7 @@
   <!-- TAB 2: FILES -->
   <div id="tab-files" class="view-pane">
     <div class="section-header">
-      <span class="section-title">ឯកសារទាំងអស់ក្នុង Google Drive</span>
+      <span class="section-title">All files in Google Drive</span>
     </div>
     <div class="doc-list" id="allDocList"></div>
   </div>
@@ -975,18 +975,18 @@
   <!-- TAB 3: TOOLS -->
   <div id="tab-tools" class="view-pane">
     <div class="account-card">
-      <h3 style="font-size: 16px; margin-bottom: 8px;">ឧបករណ៍គ្រប់គ្រងឯកសារសិស្ស</h3>
+      <h3 style="font-size: 16px; margin-bottom: 8px;">Student file management tool</h3>
       <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 14px;">
-        ស្កេនឯកសារតម្រឹមជ្រុង បំប្លែង PDF ទៅជារូបភាព ឬ Upload វីដេអូចូល Google Drive ដើម្បីទាញយក Link សាធារណៈ។
+        Scan documents with corner alignment, convert PDFs to images, or upload videos to Google Drive to generate a public link.
       </p>
       <button class="btn-primary" onclick="triggerCamera()">
-        <i class="fas fa-camera"></i> ថតរូបស្កេន & តម្រឹមឯកសារ
+        <i class="fas fa-camera"></i> Scan & Align Documents
       </button>
       <button class="btn-google" onclick="triggerPdfToImage()">
-        <i class="fas fa-file-image" style="color: #ea580c;"></i> ទាញ File PDF ទៅជារូបភាព (JPG)
+        <i class="fas fa-file-image" style="color: #ea580c;"></i> Convert PDF file to image (JPG)
       </button>
       <button class="btn-google" onclick="openVideoUploadModal()">
-        <i class="fas fa-video" style="color: #8b5cf6;"></i> Upload Video ចូល Drive យក Link
+        <i class="fas fa-video" style="color: #8b5cf6;"></i> Upload the video to Drive and get the link.
       </button>
     </div>
   </div>
@@ -997,22 +997,22 @@
       <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 14px;">
         <div class="user-badge" style="width: 48px; height: 48px; font-size: 18px;" id="profileAvatar">ស</div>
         <div>
-          <h3 style="font-size: 15px;" id="profileName">មិនទាន់ភ្ជាប់គណនី Gmail</h3>
-          <p style="font-size: 12px; color: var(--text-sub);" id="profileEmail">សូមចុចប៊ូតុងខាងក្រោមដើម្បីភ្ជាប់ Gmail របស់សិស្ស</p>
+          <h3 style="font-size: 15px;" id="profileName">Gmail account not yet connected</h3>
+          <p style="font-size: 12px; color: var(--text-sub);" id="profileEmail">Please click the button below to connect the student's Gmail.</p>
         </div>
       </div>
 
       <div id="connectedStatus" style="display: none; background: #ecfdf5; color: #065f46; padding: 10px; border-radius: 8px; font-size: 12px; margin-bottom: 12px;">
-        <i class="fas fa-check-circle"></i> បានភ្ជាប់ជាមួយ Google Drive រួចរាល់! ឯកសារនឹងរក្សាទុកចូល Drive ផ្ទាល់ខ្លួន។
+        <i class="fas fa-check-circle"></i> Connected to Google Drive! Files will be saved to your personal Drive.
       </div>
 
       <button class="btn-google" onclick="connectGoogleDrive()">
         <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" width="20" alt="Google">
-        Log in Gmail & ភ្ជាប់ Google Drive
+        Log in Gmail & connect Google Drive
       </button>
 
       <details style="margin-top: 16px; font-size: 12px; color: var(--text-sub);">
-        <summary style="cursor: pointer; font-weight: 600;">ការកំណត់ Client ID (សម្រាប់លោកគ្រូ)</summary>
+        <summary style="cursor: pointer; font-weight: 600;">Setting the Client ID (For Teachers)</summary>
         <div class="input-group">
           <label>Google Client ID</label>
           <input type="text" id="clientIdInput">
@@ -1029,7 +1029,7 @@
   <input type="file" id="videoInput" accept="video/*" style="display:none" onchange="handleVideoFileChosen(this.files)">
 
   <!-- Floating Camera Button -->
-  <button class="fab-camera" onclick="triggerCamera()" title="ថតស្កេនឯកសារ">
+  <button class="fab-camera" onclick="triggerCamera()" title="Scan documents">
     <i class="fas fa-camera"></i>
   </button>
 
@@ -1037,19 +1037,19 @@
   <nav class="bottom-nav">
     <div class="nav-item active" data-tab="home" onclick="switchTab('home')">
       <i class="fas fa-home"></i>
-      <span>ទំព័រដើម</span>
+      <span>Home</span>
     </div>
     <div class="nav-item" data-tab="files" onclick="switchTab('files')">
       <i class="fas fa-folder"></i>
-      <span>ឯកសារ</span>
+      <span>documents</span>
     </div>
     <div class="nav-item" data-tab="tools" onclick="switchTab('tools')">
       <i class="fas fa-th-large"></i>
-      <span>ឧបករណ៍</span>
+      <span>Tool</span>
     </div>
     <div class="nav-item" data-tab="account" onclick="switchTab('account')">
       <i class="fas fa-user"></i>
-      <span>គណនីខ្ញុំ</span>
+      <span>My Account</span>
     </div>
   </nav>
 </div>
@@ -1076,7 +1076,7 @@
   <div class="studio-stage">
     <div class="studio-doc-frame">
       <img id="studioPreviewImg" src="" alt="Preview">
-      <button class="studio-delete-badge" onclick="deleteCurrentPage()" title="លុបទំព័រនេះ">
+      <button class="studio-delete-badge" onclick="deleteCurrentPage()" title="Delete this page">
         <i class="fas fa-trash-alt"></i>
       </button>
     </div>
@@ -1099,7 +1099,7 @@
   <!-- Filter Thumbnail Strip -->
   <div class="filter-strip" id="filterStrip"></div>
 
-  <!-- Bottom Toolbar (ដូចរូបភាពគំរូ) -->
+  <!-- Bottom Toolbar (Like the sample picture) -->
   <div class="studio-bottombar">
     <button class="studio-tool-btn" onclick="retakeCurrentPage()">
       <i class="fas fa-camera"></i>
@@ -1115,9 +1115,9 @@
     </button>
     <button class="studio-tool-btn" onclick="downloadCurrentPageImage()">
       <i class="fas fa-download"></i>
-      <span>រូបភាព</span>
+      <span>Image</span>
     </button>
-    <button class="studio-confirm-btn" id="savePdfBtn" onclick="generateAndUploadPDF()" title="រក្សាទុក PDF ចូល Drive">
+    <button class="studio-confirm-btn" id="savePdfBtn" onclick="generateAndUploadPDF()" title="Save PDF to Drive">
       <i class="fas fa-check"></i>
     </button>
   </div>
@@ -1127,9 +1127,9 @@
 <div class="crop-modal" id="cropModal">
   <div class="crop-header">
     <button onclick="closeCropModal()" style="background:none; border:none; color:white; font-size:14px;">
-      <i class="fas fa-arrow-left"></i> បោះបង់
+      <i class="fas fa-arrow-left"></i> Cancel
     </button>
-    <span style="font-size: 13px; font-weight: 600;">អូសជ្រុងទាំង ៤ ដើម្បីតម្រឹមក្រដាស</span>
+    <span style="font-size: 13px; font-weight: 600;">Drag the 4 corners to align the paper.</span>
     <span style="width: 40px;"></span>
   </div>
 
@@ -1140,15 +1140,15 @@
   <div class="crop-footer">
     <button class="crop-action-btn" onclick="rotateCropImage()">
       <i class="fas fa-redo"></i>
-      <span>បង្វិល 90°</span>
+      <span>Rotate 90°</span>
     </button>
     <button class="crop-action-btn" onclick="resetCropCorners()">
       <i class="fas fa-expand"></i>
-      <span>ពេញផ្ទាំង</span>
+      <span>Full screen</span>
     </button>
     <button class="crop-action-btn confirm" onclick="applyPerspectiveCrop()">
       <i class="fas fa-check"></i>
-      <span>តម្រឹមឱ្យត្រង់</span>
+      <span>Align</span>
     </button>
   </div>
 </div>
@@ -1157,13 +1157,13 @@
 <div class="modal-overlay" id="pdfToImgModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <h3 style="font-size: 16px;"><i class="fas fa-file-image" style="color:#ea580c;"></i> ទាញ File PDF ទៅជារូបភាព</h3>
+      <h3 style="font-size: 16px;"><i class="fas fa-file-image" style="color:#ea580c;"></i> Convert PDF file to image</h3>
       <button onclick="closeModal('pdfToImgModal')" style="border:none; background:none; font-size:22px;">&times;</button>
     </div>
-    <p id="pdfConvertStatus" style="font-size: 12px; color: var(--text-sub);">កំពុងបំប្លែងទំព័រ PDF ទៅជារូបភាព...</p>
+    <p id="pdfConvertStatus" style="font-size: 12px; color: var(--text-sub);">Converting PDF pages to images...</p>
     <div class="pdf-pages-grid" id="pdfPagesGrid"></div>
     <button class="btn-primary" id="editExtractedInStudioBtn" style="display:none;" onclick="sendExtractedImagesToStudio()">
-      <i class="fas fa-magic"></i> យករូបភាពទាំងអស់ទៅតម្រឹម & កែពណ៌
+      <i class="fas fa-magic"></i> Align & color correct all images
     </button>
   </div>
 </div>
@@ -1172,21 +1172,21 @@
 <div class="modal-overlay" id="videoUploadModal">
   <div class="modal-sheet">
     <div class="modal-header">
-      <h3 style="font-size: 16px;"><i class="fas fa-video" style="color:#8b5cf6;"></i> Upload Video ចូល Google Drive</h3>
+      <h3 style="font-size: 16px;"><i class="fas fa-video" style="color:#8b5cf6;"></i> Upload Video in Google Drive</h3>
       <button onclick="closeModal('videoUploadModal')" style="border:none; background:none; font-size:22px;">&times;</button>
     </div>
     <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 12px;">
-      ជ្រើសរើសវីដេអូកិច្ចការសិស្ស (MP4, MOV...) ដើម្បីបង្ហោះចូល Google Drive និងទទួលបាន Link សាធារណៈសម្រាប់ផ្ញើជូនលោកគ្រូ។
+      Select a student work video (MP4, MOV...) to upload to Google Drive and get a public link to send to the teacher.
     </p>
     <button class="btn-google" onclick="document.getElementById('videoInput').click()">
-      <i class="fas fa-folder-open" style="color:#8b5cf6;"></i> ជ្រើសរើសឯកសារវីដេអូ (Select Video)
+      <i class="fas fa-folder-open" style="color:#8b5cf6;"></i> Select video file (Select Video)
     </button>
 
     <div id="videoSelectedBox" style="display:none; margin-top: 14px; background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border);">
       <div style="font-size:13px; font-weight:600;" id="videoFileName">video.mp4</div>
       <div style="font-size:11px; color:var(--text-sub); margin-top:2px;" id="videoFileSize">0 MB</div>
       <div class="input-group">
-        <label>ដាក់ឈ្មោះវីដេអូក្នុង Drive</label>
+        <label>Name the video in Drive</label>
         <input type="text" id="videoCustomTitle">
       </div>
       <div id="videoProgressContainer" style="display:none;">
@@ -1196,7 +1196,7 @@
         <div style="font-size:11px; color:var(--primary-dark); text-align:right; font-weight:600;" id="videoProgressText">0%</div>
       </div>
       <button class="btn-primary" id="startVideoUploadBtn" onclick="startVideoUpload()">
-        <i class="fas fa-cloud-upload-alt"></i> ចាប់ផ្តើម Upload & យក Link
+        <i class="fas fa-cloud-upload-alt"></i> Start Upload & Get Link
       </button>
     </div>
   </div>
@@ -1205,21 +1205,21 @@
 <!-- Share Link Modal -->
 <div class="modal-overlay" id="shareModal">
   <div class="modal-sheet">
-    <div class="modal-header">
-      <h3 style="font-size: 16px;">ចែករំលែក Link ឯកសារ</h3>
+    <div class="modal-header">Share file link
+      <h3 style="font-size: 16px;"></h3>
       <button onclick="closeModal('shareModal')" style="border:none; background:none; font-size:20px;">&times;</button>
     </div>
     <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 10px;">
-      អ្នកដែលទទួលបាន Link នេះអាចចុចពិនិត្យមើលឯកសារ PDF ឬ វីដេអូ បានភ្លាមៗ៖
+      Those who receive this link can click to view the PDF or video immediately:
     </p>
     <div class="input-group">
       <input type="text" id="shareLinkInput" readonly style="background:#f8fafc; color:#2563eb;">
     </div>
     <button class="btn-primary" onclick="copyShareLink()">
-      <i class="fas fa-copy"></i> ចម្លង Link (Copy Link)
+      <i class="fas fa-copy"></i>Copy Link
     </button>
     <a id="telegramShareBtn" href="#" target="_blank" class="btn-google" style="text-decoration:none; color:#0088cc; border-color:#0088cc;">
-      <i class="fab fa-telegram-plane"></i> ផ្ញើទៅកាន់ Telegram
+      <i class="fab fa-telegram-plane"></i> Send to Telegram
     </a>
   </div>
 </div>
@@ -1313,7 +1313,7 @@
       scope: 'https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email',
       callback: async (response) => {
         if (response.error) {
-          showToast('ការភ្ជាប់បរាជ័យ៖ ' + response.error);
+          showToast('Connection failed:' + response.error);
           return;
         }
         accessToken = response.access_token;
@@ -1325,7 +1325,7 @@
         userProfile = await res.json();
         localStorage.setItem('edu_user_profile', JSON.stringify(userProfile));
         updateAuthUI();
-        showToast('បានភ្ជាប់គណនី Gmail & Google Drive ជោគជ័យ!');
+        showToast('Successfully linked Gmail & Google Drive accounts!');
       }
     });
     tokenClient.requestAccessToken({ prompt: 'consent' });
@@ -1338,7 +1338,7 @@
       dot.classList.add('connected');
       statusBox.style.display = 'block';
       if (userProfile) {
-        document.getElementById('profileName').textContent = userProfile.name || 'គណនីសិស្ស';
+        document.getElementById('profileName').textContent = userProfile.name || 'Student account';
         document.getElementById('profileEmail').textContent = userProfile.email || '';
         if (userProfile.picture) {
           const imgHtml = `<img src="${userProfile.picture}" alt="Avatar">`;
@@ -1462,7 +1462,7 @@
       currentPageIdx = Math.max(0, pages.length - 1);
     }
     renderStudioView();
-    showToast('បានលុបទំព័រនេះ');
+    showToast('This page has been deleted.');
   }
 
   function retakeCurrentPage() {
@@ -1511,7 +1511,7 @@
     a.href = finalUrl;
     a.download = `${document.getElementById('docNameInput').value || 'EduScan'}_Page${currentPageIdx + 1}.jpg`;
     a.click();
-    showToast('បានទាញយករូបភាព JPG!');
+    showToast('Downloaded image JPG!');
   }
 
   function closeStudioModal() {
@@ -1756,7 +1756,7 @@
     pages[editingIndex].cropped = dstCanvas.toDataURL('image/jpeg', 0.92);
     renderStudioView();
     closeCropModal();
-    showToast('បានតម្រឹមឯកសារត្រង់ស្អាតរួចរាល់!');
+    showToast('The file is now aligned neatly!');
   }
 
   function renderFilteredImage(dataUrl, filterId) {
@@ -1780,7 +1780,7 @@
     if (!accessToken) {
       closeStudioModal();
       switchTab('account');
-      showToast('សូម Log in Gmail ជាមុនសិន!');
+      showToast('Please log in to Gmail first!');
       return;
     }
 
@@ -1813,10 +1813,10 @@
       });
 
       closeStudioModal();
-      showToast('រក្សាទុក PDF ចូល Google Drive ជោគជ័យ!');
+      showToast('Save PDF to Google Drive successfully!');
       openShareModal(shareLink);
     } catch (err) {
-      showToast('មានបញ្ហា៖ ' + err.message);
+      showToast('There is a problem: ' + err.message);
     } finally {
       btn.disabled = false;
       btn.innerHTML = '<i class="fas fa-check"></i>';
@@ -1842,7 +1842,7 @@
 
     grid.innerHTML = '';
     editBtn.style.display = 'none';
-    status.textContent = `កំពុងអានឯកសារ "${file.name}"...`;
+    status.textContent = `Reading document "${file.name}"...`;
     document.getElementById('pdfToImgModal').classList.add('open');
 
     try {
@@ -1850,7 +1850,7 @@
       const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
       const totalPages = pdfDoc.numPages;
 
-      status.textContent = `បានរកឃើញចំនួន ${totalPages} ទំព័រ។ កំពុងទាញជារូបភាព...`;
+      status.textContent = `Found a number ${totalPages} Downloading as image...`;
 
       for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
         const page = await pdfDoc.getPage(pageNum);
@@ -1869,19 +1869,19 @@
         card.innerHTML = `
           <img src="${imgUrl}" alt="Page ${pageNum}">
           <div style="display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:11px; font-weight:600;">ទំព័រទី ${pageNum}</span>
+            <span style="font-size:11px; font-weight:600;">Page number ${pageNum}</span>
             <a href="${imgUrl}" download="${file.name.replace('.pdf','')}_Page_${pageNum}.jpg" class="doc-btn" style="padding:4px 8px; text-decoration:none;">
-              <i class="fas fa-download" style="color:var(--primary);"></i> ទាញយក
+              <i class="fas fa-download" style="color:var(--primary);"></i> Download
             </a>
           </div>
         `;
         grid.appendChild(card);
       }
 
-      status.textContent = `បំប្លែងរួចរាល់ទាំង ${totalPages} ទំព័រ! អ្នកអាចទាញយករូបភាពនីមួយៗ ឬយកទៅកែពណ៌បន្ត៖`;
+      status.textContent = `Converted both ${totalPages} You can download each image or edit it further:`;
       editBtn.style.display = 'flex';
     } catch (err) {
-      status.textContent = 'មិនអាចអានឯកសារ PDF នេះបានទេ៖ ' + err.message;
+      status.textContent = 'This PDF file cannot be read:' + err.message;
     }
   }
 
@@ -1903,7 +1903,7 @@
   // ==========================================
   function openVideoUploadModal() {
     if (!accessToken) {
-      showToast('សូម Log in Gmail ជាមុនសិន!');
+      showToast('Please log in to Gmail first!');
       switchTab('account');
       return;
     }
@@ -1918,7 +1918,7 @@
     chosenVideoFile = files[0];
     const sizeMB = (chosenVideoFile.size / (1024 * 1024)).toFixed(2);
     document.getElementById('videoFileName').textContent = chosenVideoFile.name;
-    document.getElementById('videoFileSize').textContent = `ទំហំឯកសារ៖ ${sizeMB} MB`;
+    document.getElementById('videoFileSize').textContent = `File size: ${sizeMB} MB`;
     document.getElementById('videoCustomTitle').value = chosenVideoFile.name;
     document.getElementById('videoSelectedBox').style.display = 'block';
   }
@@ -1933,7 +1933,7 @@
     btn.disabled = true;
     progBox.style.display = 'block';
     progFill.style.width = '0%';
-    progText.textContent = '0% កំពុងបង្ហោះ...';
+    progText.textContent = '0% Uploading...';
 
     const title = document.getElementById('videoCustomTitle').value.trim() || chosenVideoFile.name;
 
@@ -1944,7 +1944,7 @@
         chosenVideoFile.type || 'video/mp4',
         (pct) => {
           progFill.style.width = pct + '%';
-          progText.textContent = `${pct}% កំពុងបញ្ជូនទៅ Google Drive...`;
+          progText.textContent = `${pct}% Sending Google Drive...`;
         }
       );
 
@@ -1959,10 +1959,10 @@
       });
 
       closeModal('videoUploadModal');
-      showToast('Upload Video ចូល Drive ជោគជ័យ!');
+      showToast('Upload video to Drive successfully!');
       openShareModal(shareLink);
     } catch (err) {
-      showToast('បង្ហោះវីដេអូបរាជ័យ៖ ' + err.message);
+      showToast('Upload video failed: ' + err.message);
     } finally {
       btn.disabled = false;
     }
@@ -1971,7 +1971,7 @@
   // Direct PDF Upload
   function triggerPdfDirectUpload() {
     if (!accessToken) {
-      showToast('សូម Log in Gmail ជាមុនសិន!');
+      showToast('Please log in to Gmail first!');
       switchTab('account');
       return;
     }
@@ -1982,7 +1982,7 @@
   async function handleDirectPdfUpload(files) {
     if (!files || files.length === 0) return;
     const file = files[0];
-    showToast('កំពុងបង្ហោះ PDF ចូល Google Drive...');
+    showToast('Uploading PDF to Google Drive...');
     try {
       const shareLink = await uploadToGoogleDriveWithProgress(file, file.name, 'application/pdf');
       saveDocumentRecord({
@@ -1994,10 +1994,10 @@
         thumb: null,
         link: shareLink
       });
-      showToast('បង្ហោះ PDF រួចរាល់!');
+      showToast('PDF upload is ready!');
       openShareModal(shareLink);
     } catch (err) {
-      showToast('បង្ហោះបរាជ័យ៖ ' + err.message);
+      showToast('Upload failed: ' + err.message);
     }
   }
 
@@ -2038,11 +2038,11 @@
             localStorage.removeItem('edu_gdrive_token');
             accessToken = null;
           }
-          reject(new Error('សូមចូលផ្ទាំង គណនីខ្ញុំ ដើម្បី Log in Gmail ម្តងទៀត'));
+          reject(new Error('Please go to the My Account tab to log in to Gmail again.'));
         }
       };
 
-      xhr.onerror = () => reject(new Error('បញ្ហាការតភ្ជាប់អ៊ីនធឺណិត'));
+      xhr.onerror = () => reject(new Error('Internet connection problems'));
       xhr.send(form);
     });
   }
@@ -2060,7 +2060,7 @@
     const html = filtered.length === 0
       ? `<div style="text-align:center; padding:40px 20px; color:#9ca3af; font-size:13px;">
            <i class="fas fa-folder-open" style="font-size:36px; margin-bottom:10px; display:block;"></i>
-           មិនទាន់មានឯកសារទេ។ ចុចប៊ូតុងកាមេរ៉ាខាងក្រោមដើម្បីចាប់ផ្តើម!
+           No files yet. Click the camera button below to get started!
          </div>`
       : filtered.map(doc => `
         <div class="doc-card">
@@ -2081,13 +2081,13 @@
           </div>
           <div class="doc-actions">
             <button class="doc-btn" onclick="openShareModal('${doc.link}')">
-              <i class="fas fa-link" style="color:#19b89c;"></i> យក Link
+              <i class="fas fa-link" style="color:#19b89c;"></i> Get Link
             </button>
             <button class="doc-btn" onclick="window.open('${doc.link}', '_blank')">
-              <i class="fas fa-eye" style="color:#3b82f6;"></i> ពិនិត្យមើល
+              <i class="fas fa-eye" style="color:#3b82f6;"></i> Check
             </button>
             <button class="doc-btn" onclick="deleteDoc(${doc.id})">
-              <i class="fas fa-trash" style="color:#ef4444;"></i> លុប
+              <i class="fas fa-trash" style="color:#ef4444;"></i> Delete
             </button>
           </div>
         </div>
@@ -2101,7 +2101,7 @@
     documents = documents.filter(d => d.id !== id);
     localStorage.setItem('edu_documents', JSON.stringify(documents));
     renderDocs();
-    showToast('បានលុបចេញពីបញ្ជី');
+    showToast('Removed from list');
   }
 
   function openShareModal(link) {
@@ -2114,7 +2114,7 @@
     const input = document.getElementById('shareLinkInput');
     input.select();
     navigator.clipboard.writeText(input.value);
-    showToast('បានចម្លង Link រួចរាល់!');
+    showToast('Link copied!');
   }
 
   function closeModal(id) {
