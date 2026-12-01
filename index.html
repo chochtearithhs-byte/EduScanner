@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>EduScanner - កម្មវិធីស្កេនឯកសារសិស្ស</title>
+  <title>EduScanner Pro - កម្មវិធីស្កេនឯកសារសិស្ស</title>
   
   <!-- PWA Manifest & Mobile Meta -->
   <link rel="manifest" href="./manifest.json">
@@ -18,8 +18,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   
-  <!-- jsPDF & Google Identity Services -->
+  <!-- jsPDF, PDF.js & Google Identity Services -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <style>
@@ -31,6 +32,8 @@
       --text-main: #1f2937;
       --text-sub: #6b7280;
       --border: #e5e7eb;
+      --studio-bg: #121212;
+      --studio-bar: #1e1e1e;
     }
 
     * {
@@ -297,6 +300,7 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .badge-drive {
@@ -403,7 +407,7 @@
       display: block;
     }
 
-    /* Account Card */
+    /* Cards & Inputs */
     .account-card {
       background: var(--card);
       margin: 14px;
@@ -486,7 +490,7 @@
       background: var(--card);
       width: 100%;
       max-width: 480px;
-      max-height: 94vh;
+      max-height: 92vh;
       border-top-left-radius: 20px;
       border-top-right-radius: 20px;
       padding: 18px;
@@ -500,72 +504,237 @@
       margin-bottom: 14px;
     }
 
-    .preview-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin: 12px 0;
+    /* =======================================================
+       CAMSCANNER DARK STUDIO EDITOR (ដូចរូបភាពគំរូ)
+    ======================================================= */
+    .studio-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: var(--studio-bg);
+      z-index: 120;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
     }
 
-    .preview-item {
-      position: relative;
-      aspect-ratio: 3/4;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-    }
-
-    .preview-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .preview-tools {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: rgba(17, 24, 39, 0.82);
+    .studio-modal.open {
       display: flex;
-      justify-content: space-around;
-      padding: 6px 4px;
     }
 
-    .preview-tools button {
-      background: none;
-      border: none;
-      color: white;
-      font-size: 11px;
-      cursor: pointer;
+    .studio-topbar {
+      background: var(--studio-bar);
+      padding: 12px 16px;
       display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 6px;
+      justify-content: space-between;
+      gap: 10px;
     }
 
-    .filter-bar {
+    .studio-title-wrap {
+      flex: 1;
       display: flex;
+      align-items: center;
       gap: 8px;
-      margin: 10px 0;
-      overflow-x: auto;
+      border-bottom: 1px dashed #6b7280;
+      padding-bottom: 3px;
     }
 
-    .filter-chip {
-      padding: 6px 12px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      font-size: 12px;
-      background: #f8fafc;
+    .studio-title-wrap input {
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 500;
+      width: 100%;
+      outline: none;
+    }
+
+    .studio-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 16px;
+      overflow: hidden;
+    }
+
+    .studio-doc-frame {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.65);
+    }
+
+    .studio-doc-frame img {
+      max-width: 100%;
+      max-height: 54vh;
+      object-fit: contain;
+      display: block;
+      transition: filter 0.15s;
+    }
+
+    .studio-delete-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.55);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
+      font-size: 13px;
+    }
+
+    .studio-mid-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 8px 16px;
+    }
+
+    .page-stepper {
+      background: #262626;
+      border-radius: 20px;
+      padding: 6px 14px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+    }
+
+    .page-stepper button {
+      background: none;
+      border: none;
+      color: #9ca3af;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .page-stepper button.enabled {
+      color: #ffffff;
+    }
+
+    .compare-pill {
+      background: #262626;
+      border: none;
+      color: #e5e7eb;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .compare-pill:active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Filter Thumbnail Strip */
+    .filter-strip {
+      background: #181818;
+      padding: 10px 12px;
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      border-top: 1px solid #262626;
+    }
+
+    .filter-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      flex-shrink: 0;
+      width: 64px;
+    }
+
+    .filter-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      background: #2a2a2a;
+    }
+
+    .filter-card.active .filter-thumb {
+      border-color: var(--primary);
+    }
+
+    .filter-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .filter-name {
+      font-size: 10px;
+      color: #9ca3af;
+      text-align: center;
       white-space: nowrap;
     }
 
-    .filter-chip.active {
+    .filter-card.active .filter-name {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Studio Bottom Action Bar */
+    .studio-bottombar {
+      background: var(--studio-bar);
+      padding: 10px 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #2c2c2c;
+    }
+
+    .studio-tool-btn {
+      background: none;
+      border: none;
+      color: #d1d5db;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      cursor: pointer;
+      padding: 4px 8px;
+    }
+
+    .studio-tool-btn i {
+      font-size: 18px;
+    }
+
+    .studio-confirm-btn {
       background: var(--primary);
-      color: white;
-      border-color: var(--primary);
+      color: #ffffff;
+      border: none;
+      width: 56px;
+      height: 40px;
+      border-radius: 8px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 10px rgba(25, 184, 156, 0.4);
     }
 
     /* Fullscreen Cropper Modal */
@@ -637,6 +806,49 @@
       font-weight: 700;
     }
 
+    /* PDF to Images Grid */
+    .pdf-pages-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .pdf-page-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pdf-page-card img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: contain;
+      background: #ffffff;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Upload Progress Bar */
+    .progress-wrap {
+      background: #e5e7eb;
+      border-radius: 10px;
+      height: 10px;
+      overflow: hidden;
+      margin: 12px 0 6px;
+    }
+
+    .progress-fill {
+      background: var(--primary);
+      height: 100%;
+      width: 0%;
+      transition: width 0.2s;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -648,9 +860,10 @@
       padding: 10px 18px;
       border-radius: 24px;
       font-size: 12px;
-      z-index: 200;
+      z-index: 250;
       display: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+      white-space: nowrap;
     }
   </style>
 </head>
@@ -692,25 +905,25 @@
           <span class="tool-label">ស្កេនឯកសារ</span>
         </div>
 
-        <div class="tool-item" onclick="triggerGallery()">
+        <div class="tool-item" onclick="triggerGallery(true)">
           <div class="tool-icon" style="background: #fef2f2; color: #ef4444;">
             <i class="fas fa-file-pdf"></i>
           </div>
-          <span class="tool-label">បង្កើត PDF</span>
+          <span class="tool-label">រូបភាពជា PDF</span>
         </div>
 
-        <div class="tool-item" onclick="triggerGallery()">
-          <div class="tool-icon" style="background: #eff6ff; color: #3b82f6;">
-            <i class="fas fa-images"></i>
+        <div class="tool-item" onclick="triggerPdfToImage()">
+          <div class="tool-icon" style="background: #fff7ed; color: #ea580c;">
+            <i class="fas fa-file-image"></i>
           </div>
-          <span class="tool-label">បញ្ចូលរូបភាព</span>
+          <span class="tool-label">PDF ជារូបភាព</span>
         </div>
 
-        <div class="tool-item" onclick="triggerMediaUpload()">
+        <div class="tool-item" onclick="openVideoUploadModal()">
           <div class="tool-icon" style="background: #f5f3ff; color: #8b5cf6;">
-            <i class="fas fa-cloud-upload-alt"></i>
+            <i class="fas fa-video"></i>
           </div>
-          <span class="tool-label">បង្ហោះ PDF/វីដេអូ</span>
+          <span class="tool-label">Upload Video</span>
         </div>
 
         <div class="tool-item" onclick="triggerCamera()">
@@ -720,11 +933,11 @@
           <span class="tool-label">ស្កេនកាតសិស្ស</span>
         </div>
 
-        <div class="tool-item" onclick="triggerMediaUpload()">
-          <div class="tool-icon" style="background: #fffbeb; color: #f59e0b;">
-            <i class="fas fa-video"></i>
+        <div class="tool-item" onclick="triggerPdfDirectUpload()">
+          <div class="tool-icon" style="background: #eff6ff; color: #3b82f6;">
+            <i class="fas fa-cloud-upload-alt"></i>
           </div>
-          <span class="tool-label">វីដេអូយក Link</span>
+          <span class="tool-label">បង្ហោះ PDF</span>
         </div>
 
         <div class="tool-item" onclick="switchTab('files')">
@@ -764,13 +977,16 @@
     <div class="account-card">
       <h3 style="font-size: 16px; margin-bottom: 8px;">ឧបករណ៍គ្រប់គ្រងឯកសារសិស្ស</h3>
       <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 14px;">
-        រាល់ឯកសារដែលបានស្កេន ឬបង្ហោះ នឹងរក្សាទុកក្នុង Google Drive ផ្ទាល់ខ្លួនរបស់សិស្ស ហើយបង្កើត Link សាធារណៈដោយស្វ័យប្រវត្តិ។
+        ស្កេនឯកសារតម្រឹមជ្រុង បំប្លែង PDF ទៅជារូបភាព ឬ Upload វីដេអូចូល Google Drive ដើម្បីទាញយក Link សាធារណៈ។
       </p>
       <button class="btn-primary" onclick="triggerCamera()">
-        <i class="fas fa-camera"></i> ថតរូបស្កេនបំប្លែងជា PDF
+        <i class="fas fa-camera"></i> ថតរូបស្កេន & តម្រឹមឯកសារ
       </button>
-      <button class="btn-google" onclick="triggerMediaUpload()">
-        <i class="fas fa-file-video" style="color: #8b5cf6;"></i> ជ្រើសរើស PDF ឬ វីដេអូ ដើម្បីទាញ Link
+      <button class="btn-google" onclick="triggerPdfToImage()">
+        <i class="fas fa-file-image" style="color: #ea580c;"></i> ទាញ File PDF ទៅជារូបភាព (JPG)
+      </button>
+      <button class="btn-google" onclick="openVideoUploadModal()">
+        <i class="fas fa-video" style="color: #8b5cf6;"></i> Upload Video ចូល Drive យក Link
       </button>
     </div>
   </div>
@@ -806,9 +1022,11 @@
   </div>
 
   <!-- Hidden File Inputs -->
-  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImagesSelected(this.files)">
-  <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="handleImagesSelected(this.files)">
-  <input type="file" id="mediaInput" accept="application/pdf,video/*" style="display:none" onchange="handleDirectMediaUpload(this.files)">
+  <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImagesSelected(this.files, true)">
+  <input type="file" id="galleryInput" accept="image/*" multiple style="display:none" onchange="handleImagesSelected(this.files, false)">
+  <input type="file" id="pdfToImgInput" accept="application/pdf" style="display:none" onchange="handlePdfToImages(this.files)">
+  <input type="file" id="pdfDirectInput" accept="application/pdf" style="display:none" onchange="handleDirectPdfUpload(this.files)">
+  <input type="file" id="videoInput" accept="video/*" style="display:none" onchange="handleVideoFileChosen(this.files)">
 
   <!-- Floating Camera Button -->
   <button class="fab-camera" onclick="triggerCamera()" title="ថតស្កេនឯកសារ">
@@ -836,37 +1054,71 @@
   </nav>
 </div>
 
-<!-- Scan & Create PDF Modal -->
-<div class="modal-overlay" id="scanModal">
-  <div class="modal-sheet">
-    <div class="modal-header">
-      <h3 style="font-size: 16px;">រៀបចំ & តម្រឹមឯកសារ PDF</h3>
-      <button onclick="closeModal('scanModal')" style="border:none; background:none; font-size:22px;">&times;</button>
-    </div>
-
-    <div class="input-group" style="margin-top:0;">
-      <label>ឈ្មោះឯកសារ</label>
-      <input type="text" id="docNameInput" value="កិច្ចការសិស្ស_EduScanner">
-    </div>
-
-    <div class="filter-bar">
-      <button class="filter-chip active" onclick="setFilter('none', this)">ពណ៌ដើម</button>
-      <button class="filter-chip" onclick="setFilter('magic', this)">Magic Color (ច្បាស់)</button>
-      <button class="filter-chip" onclick="setFilter('bw', this)">ស-ខ្មៅ (ឯកសារ)</button>
-    </div>
-
-    <p style="font-size: 11px; color: var(--text-sub); margin-top: 6px;">
-      <i class="fas fa-info-circle" style="color: var(--primary);"></i> ចុចប៊ូតុង <strong>"តម្រឹមជ្រុង"</strong> លើរូបភាពនីមួយៗ ដើម្បីទាញក្រដាសដែលវៀចឱ្យត្រង់ស្អាត។
-    </p>
-
-    <div class="preview-grid" id="previewGrid"></div>
-
-    <button class="btn-google" onclick="triggerGallery()">
-      <i class="fas fa-plus"></i> បន្ថែមទំព័ររូបភាពទៀត
+<!-- =======================================================
+     CAMSCANNER DARK STUDIO MODAL (តម្រឹម & កែពណ៌ឯកសារ)
+======================================================= -->
+<div class="studio-modal" id="studioModal">
+  <!-- Top Header -->
+  <div class="studio-topbar">
+    <button onclick="closeStudioModal()" style="background:none; border:none; color:white; font-size:18px; cursor:pointer;">
+      <i class="fas fa-arrow-left"></i>
     </button>
+    <div class="studio-title-wrap">
+      <input type="text" id="docNameInput" value="EduScan_2026">
+      <i class="fas fa-pen" style="font-size:12px; color:#9ca3af;"></i>
+    </div>
+    <button onclick="triggerGallery(false)" style="background:none; border:none; color:var(--primary); font-size:14px; font-weight:600; cursor:pointer;">
+      Add
+    </button>
+  </div>
 
-    <button class="btn-primary" id="savePdfBtn" onclick="generateAndUploadPDF()">
-      <i class="fas fa-cloud-upload-alt"></i> បង្កើត PDF & រក្សាទុកចូល Drive
+  <!-- Main Preview Canvas Area -->
+  <div class="studio-stage">
+    <div class="studio-doc-frame">
+      <img id="studioPreviewImg" src="" alt="Preview">
+      <button class="studio-delete-badge" onclick="deleteCurrentPage()" title="លុបទំព័រនេះ">
+        <i class="fas fa-trash-alt"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Page Navigation & Compare Button -->
+  <div class="studio-mid-controls">
+    <div class="page-stepper">
+      <button id="prevPageBtn" onclick="changeStudioPage(-1)"><i class="fas fa-caret-left"></i></button>
+      <span id="pageIndicator">1/1</span>
+      <button id="nextPageBtn" onclick="changeStudioPage(1)"><i class="fas fa-caret-right"></i></button>
+    </div>
+    <button class="compare-pill" 
+      onmousedown="toggleCompare(true)" onmouseup="toggleCompare(false)" onmouseleave="toggleCompare(false)"
+      ontouchstart="toggleCompare(true)" ontouchend="toggleCompare(false)">
+      <i class="fas fa-columns"></i> Compare
+    </button>
+  </div>
+
+  <!-- Filter Thumbnail Strip -->
+  <div class="filter-strip" id="filterStrip"></div>
+
+  <!-- Bottom Toolbar (ដូចរូបភាពគំរូ) -->
+  <div class="studio-bottombar">
+    <button class="studio-tool-btn" onclick="retakeCurrentPage()">
+      <i class="fas fa-camera"></i>
+      <span>Retake</span>
+    </button>
+    <button class="studio-tool-btn" onclick="rotateCurrentPage(-90)">
+      <i class="fas fa-undo"></i>
+      <span>Left</span>
+    </button>
+    <button class="studio-tool-btn" onclick="openCropModal(currentPageIdx)">
+      <i class="fas fa-crop-alt" style="color:var(--primary);"></i>
+      <span style="color:var(--primary); font-weight:600;">Crop</span>
+    </button>
+    <button class="studio-tool-btn" onclick="downloadCurrentPageImage()">
+      <i class="fas fa-download"></i>
+      <span>រូបភាព</span>
+    </button>
+    <button class="studio-confirm-btn" id="savePdfBtn" onclick="generateAndUploadPDF()" title="រក្សាទុក PDF ចូល Drive">
+      <i class="fas fa-check"></i>
     </button>
   </div>
 </div>
@@ -877,8 +1129,8 @@
     <button onclick="closeCropModal()" style="background:none; border:none; color:white; font-size:14px;">
       <i class="fas fa-arrow-left"></i> បោះបង់
     </button>
-    <span style="font-size: 14px; font-weight: 600;">អូសជ្រុងទាំង ៤ ដើម្បីតម្រឹមឯកសារ</span>
-    <span style="width: 50px;"></span>
+    <span style="font-size: 13px; font-weight: 600;">អូសជ្រុងទាំង ៤ ដើម្បីតម្រឹមក្រដាស</span>
+    <span style="width: 40px;"></span>
   </div>
 
   <div class="crop-canvas-wrap" id="cropWrap">
@@ -898,6 +1150,55 @@
       <i class="fas fa-check"></i>
       <span>តម្រឹមឱ្យត្រង់</span>
     </button>
+  </div>
+</div>
+
+<!-- PDF TO IMAGES CONVERTER MODAL -->
+<div class="modal-overlay" id="pdfToImgModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 style="font-size: 16px;"><i class="fas fa-file-image" style="color:#ea580c;"></i> ទាញ File PDF ទៅជារូបភាព</h3>
+      <button onclick="closeModal('pdfToImgModal')" style="border:none; background:none; font-size:22px;">&times;</button>
+    </div>
+    <p id="pdfConvertStatus" style="font-size: 12px; color: var(--text-sub);">កំពុងបំប្លែងទំព័រ PDF ទៅជារូបភាព...</p>
+    <div class="pdf-pages-grid" id="pdfPagesGrid"></div>
+    <button class="btn-primary" id="editExtractedInStudioBtn" style="display:none;" onclick="sendExtractedImagesToStudio()">
+      <i class="fas fa-magic"></i> យករូបភាពទាំងអស់ទៅតម្រឹម & កែពណ៌
+    </button>
+  </div>
+</div>
+
+<!-- VIDEO UPLOAD MODAL -->
+<div class="modal-overlay" id="videoUploadModal">
+  <div class="modal-sheet">
+    <div class="modal-header">
+      <h3 style="font-size: 16px;"><i class="fas fa-video" style="color:#8b5cf6;"></i> Upload Video ចូល Google Drive</h3>
+      <button onclick="closeModal('videoUploadModal')" style="border:none; background:none; font-size:22px;">&times;</button>
+    </div>
+    <p style="font-size: 12px; color: var(--text-sub); margin-bottom: 12px;">
+      ជ្រើសរើសវីដេអូកិច្ចការសិស្ស (MP4, MOV...) ដើម្បីបង្ហោះចូល Google Drive និងទទួលបាន Link សាធារណៈសម្រាប់ផ្ញើជូនលោកគ្រូ។
+    </p>
+    <button class="btn-google" onclick="document.getElementById('videoInput').click()">
+      <i class="fas fa-folder-open" style="color:#8b5cf6;"></i> ជ្រើសរើសឯកសារវីដេអូ (Select Video)
+    </button>
+
+    <div id="videoSelectedBox" style="display:none; margin-top: 14px; background:#f8fafc; padding:12px; border-radius:10px; border:1px solid var(--border);">
+      <div style="font-size:13px; font-weight:600;" id="videoFileName">video.mp4</div>
+      <div style="font-size:11px; color:var(--text-sub); margin-top:2px;" id="videoFileSize">0 MB</div>
+      <div class="input-group">
+        <label>ដាក់ឈ្មោះវីដេអូក្នុង Drive</label>
+        <input type="text" id="videoCustomTitle">
+      </div>
+      <div id="videoProgressContainer" style="display:none;">
+        <div class="progress-wrap">
+          <div class="progress-fill" id="videoProgressFill"></div>
+        </div>
+        <div style="font-size:11px; color:var(--primary-dark); text-align:right; font-weight:600;" id="videoProgressText">0%</div>
+      </div>
+      <button class="btn-primary" id="startVideoUploadBtn" onclick="startVideoUpload()">
+        <i class="fas fa-cloud-upload-alt"></i> ចាប់ផ្តើម Upload & យក Link
+      </button>
+    </div>
   </div>
 </div>
 
@@ -926,22 +1227,44 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  // Google Client ID របស់លោកគ្រូ
+  // Configure PDF.js worker
+  if (window.pdfjsLib) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  }
+
+  // Google Client ID
   const DEFAULT_CLIENT_ID = '816715884374-ne8km88umrgt0thjeie27tu8d918o3pt.apps.googleusercontent.com';
 
   // State Management
   let accessToken = localStorage.getItem('edu_gdrive_token') || null;
   let userProfile = JSON.parse(localStorage.getItem('edu_user_profile') || 'null');
   let documents = JSON.parse(localStorage.getItem('edu_documents') || '[]');
-  let selectedImages = []; // Array of { original: dataUrl, cropped: dataUrl }
-  let currentFilter = 'none';
+  
+  // Pages State: [{ original: dataUrl, cropped: dataUrl, filter: 'enhance' }]
+  let pages = [];
+  let currentPageIdx = 0;
   let deferredPrompt = null;
+
+  // PDF to Images State
+  let extractedPdfImages = [];
+
+  // Video Upload State
+  let chosenVideoFile = null;
 
   // Cropper State
   let editingIndex = -1;
   let cropImg = new Image();
-  let corners = []; // [{x, y}, {x, y}, {x, y}, {x, y}] normalized 0..1
+  let corners = [];
   let draggingCorner = -1;
+
+  // Filter Definitions (ដូច CamScanner)
+  const FILTERS = [
+    { id: 'none', name: 'Original', css: 'none' },
+    { id: 'enhance', name: 'Enhance', css: 'contrast(1.28) brightness(1.06) saturate(1.12)' },
+    { id: 'magic', name: 'Magic Pro', css: 'contrast(1.52) brightness(1.12) saturate(1.22)' },
+    { id: 'noshadow', name: 'No Shadow', css: 'contrast(1.35) brightness(1.22) saturate(0.95)' },
+    { id: 'bw', name: 'B&W', css: 'grayscale(1) contrast(1.75) brightness(1.15)' }
+  ];
 
   // Initialize App
   window.addEventListener('DOMContentLoaded', () => {
@@ -970,7 +1293,7 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 3000);
+    setTimeout(() => t.style.display = 'none', 3200);
   }
 
   function switchTab(tabName) {
@@ -1026,83 +1349,173 @@
     }
   }
 
-  // File Triggers
+  // ==========================================
+  // CAMERA, GALLERY & STUDIO EDITOR
+  // ==========================================
   function triggerCamera() {
-    selectedImages = [];
+    pages = [];
+    currentPageIdx = 0;
+    document.getElementById('cameraInput').value = '';
     document.getElementById('cameraInput').click();
   }
 
-  function triggerGallery() {
+  function triggerGallery(reset = true) {
+    if (reset) {
+      pages = [];
+      currentPageIdx = 0;
+    }
+    document.getElementById('galleryInput').value = '';
     document.getElementById('galleryInput').click();
   }
 
-  function triggerMediaUpload() {
-    if (!accessToken) {
-      showToast('សូម Log in Gmail ជាមុនសិន!');
-      switchTab('account');
-      return;
-    }
-    document.getElementById('mediaInput').click();
-  }
-
-  function handleImagesSelected(files) {
+  function handleImagesSelected(files, autoOpenCrop) {
     if (!files || files.length === 0) return;
-    const isFirstBatch = selectedImages.length === 0;
-    let loadedCount = 0;
+    const startIdx = pages.length;
+    let loaded = 0;
 
-    Array.from(files).forEach(file => {
+    Array.from(files).forEach((file) => {
       const reader = new FileReader();
       reader.onload = (e) => {
-        selectedImages.push({
+        pages.push({
           original: e.target.result,
-          cropped: e.target.result
+          cropped: e.target.result,
+          filter: 'enhance'
         });
-        loadedCount++;
-        renderPreviewGrid();
-
-        // បើកផ្ទាំងតម្រឹមជ្រុងស្វ័យប្រវត្តិសម្រាប់រូបភាពដំបូង
-        if (isFirstBatch && loadedCount === 1) {
-          openCropModal(0);
+        loaded++;
+        if (loaded === files.length) {
+          currentPageIdx = startIdx;
+          const now = new Date();
+          if (startIdx === 0) {
+            document.getElementById('docNameInput').value = `EduScan_${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+          }
+          document.getElementById('studioModal').classList.add('open');
+          renderStudioView();
+          if (autoOpenCrop) {
+            openCropModal(currentPageIdx);
+          }
         }
       };
       reader.readAsDataURL(file);
     });
-
-    const now = new Date();
-    document.getElementById('docNameInput').value = `EduScan_${now.getFullYear()}-${now.getMonth()+1}-${now.getDate()}_${now.getHours()}${now.getMinutes()}`;
-    document.getElementById('scanModal').classList.add('open');
   }
 
-  function setFilter(filter, btn) {
-    currentFilter = filter;
-    document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
-    btn.classList.add('active');
-    renderPreviewGrid();
+  function getFilterCss(filterId) {
+    const f = FILTERS.find(item => item.id === filterId);
+    return f ? f.css : 'none';
   }
 
-  function getCssFilter() {
-    if (currentFilter === 'magic') return 'contrast(1.38) brightness(1.08) saturate(1.15)';
-    if (currentFilter === 'bw') return 'grayscale(1) contrast(1.65) brightness(1.12)';
-    return 'none';
-  }
+  function renderStudioView() {
+    if (pages.length === 0) {
+      closeStudioModal();
+      return;
+    }
+    const page = pages[currentPageIdx];
+    const imgEl = document.getElementById('studioPreviewImg');
+    imgEl.src = page.cropped;
+    imgEl.style.filter = getFilterCss(page.filter);
 
-  function renderPreviewGrid() {
-    const grid = document.getElementById('previewGrid');
-    grid.innerHTML = selectedImages.map((item, idx) => `
-      <div class="preview-item">
-        <img src="${item.cropped}" style="filter: ${getCssFilter()}" onclick="openCropModal(${idx})">
-        <div class="preview-tools">
-          <button onclick="openCropModal(${idx})"><i class="fas fa-crop-alt" style="color:#19b89c;"></i> តម្រឹមជ្រុង</button>
-          <button onclick="removeSelectedImage(${idx})"><i class="fas fa-trash" style="color:#ef4444;"></i></button>
+    // Page indicator
+    document.getElementById('pageIndicator').textContent = `${currentPageIdx + 1}/${pages.length}`;
+    document.getElementById('prevPageBtn').className = currentPageIdx > 0 ? 'enabled' : '';
+    document.getElementById('nextPageBtn').className = currentPageIdx < pages.length - 1 ? 'enabled' : '';
+
+    // Filter thumbnails strip
+    const strip = document.getElementById('filterStrip');
+    strip.innerHTML = FILTERS.map(f => `
+      <div class="filter-card ${page.filter === f.id ? 'active' : ''}" onclick="setPageFilter('${f.id}')">
+        <div class="filter-thumb">
+          <img src="${page.cropped}" style="filter:${f.css}">
         </div>
+        <span class="filter-name">${f.name}</span>
       </div>
     `).join('');
   }
 
-  function removeSelectedImage(idx) {
-    selectedImages.splice(idx, 1);
-    renderPreviewGrid();
-    if (selectedImages.length === 0) closeModal('scanModal');
+  function setPageFilter(filterId) {
+    pages[currentPageIdx].filter = filterId;
+    renderStudioView();
+  }
+
+  function changeStudioPage(delta) {
+    const next = currentPageIdx + delta;
+    if (next >= 0 && next < pages.length) {
+      currentPageIdx = next;
+      renderStudioView();
+    }
+  }
+
+  function toggleCompare(showOriginal) {
+    const page = pages[currentPageIdx];
+    const imgEl = document.getElementById('studioPreviewImg');
+    if (showOriginal) {
+      imgEl.src = page.original;
+      imgEl.style.filter = 'none';
+    } else {
+      imgEl.src = page.cropped;
+      imgEl.style.filter = getFilterCss(page.filter);
+    }
+  }
+
+  function deleteCurrentPage() {
+    pages.splice(currentPageIdx, 1);
+    if (currentPageIdx >= pages.length) {
+      currentPageIdx = Math.max(0, pages.length - 1);
+    }
+    renderStudioView();
+    showToast('បានលុបទំព័រនេះ');
+  }
+
+  function retakeCurrentPage() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = 'image/*';
+    input.capture = 'environment';
+    input.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        pages[currentPageIdx].original = ev.target.result;
+        pages[currentPageIdx].cropped = ev.target.result;
+        renderStudioView();
+        openCropModal(currentPageIdx);
+      };
+      reader.readAsDataURL(file);
+    };
+    input.click();
+  }
+
+  function rotateCurrentPage(deg) {
+    const page = pages[currentPageIdx];
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.height;
+      canvas.height = img.width;
+      const ctx = canvas.getContext('2d');
+      ctx.translate(canvas.width / 2, canvas.height / 2);
+      ctx.rotate((deg * Math.PI) / 180);
+      ctx.drawImage(img, -img.width / 2, -img.height / 2);
+      const rotated = canvas.toDataURL('image/jpeg', 0.92);
+      page.cropped = rotated;
+      page.original = rotated;
+      renderStudioView();
+    };
+    img.src = page.cropped;
+  }
+
+  async function downloadCurrentPageImage() {
+    const page = pages[currentPageIdx];
+    const finalUrl = await renderFilteredImage(page.cropped, page.filter);
+    const a = document.createElement('a');
+    a.href = finalUrl;
+    a.download = `${document.getElementById('docNameInput').value || 'EduScan'}_Page${currentPageIdx + 1}.jpg`;
+    a.click();
+    showToast('បានទាញយករូបភាព JPG!');
+  }
+
+  function closeStudioModal() {
+    document.getElementById('studioModal').classList.remove('open');
   }
 
   // ==========================================
@@ -1112,17 +1525,16 @@
     editingIndex = idx;
     cropImg = new Image();
     cropImg.onload = () => {
-      // Default corners with slight padding (8% inset) so user can easily grab handles
       corners = [
-        { x: 0.08, y: 0.08 }, // Top-Left
-        { x: 0.92, y: 0.08 }, // Top-Right
-        { x: 0.92, y: 0.92 }, // Bottom-Right
-        { x: 0.08, y: 0.92 }  // Bottom-Left
+        { x: 0.08, y: 0.08 },
+        { x: 0.92, y: 0.08 },
+        { x: 0.92, y: 0.92 },
+        { x: 0.08, y: 0.92 }
       ];
       document.getElementById('cropModal').classList.add('open');
       drawCropCanvas();
     };
-    cropImg.src = selectedImages[idx].original;
+    cropImg.src = pages[idx].original;
   }
 
   function closeCropModal() {
@@ -1149,7 +1561,7 @@
     tCtx.drawImage(cropImg, -cropImg.width / 2, -cropImg.height / 2);
 
     const rotatedUrl = tempCanvas.toDataURL('image/jpeg', 0.92);
-    selectedImages[editingIndex].original = rotatedUrl;
+    pages[editingIndex].original = rotatedUrl;
     cropImg.onload = () => drawCropCanvas();
     cropImg.src = rotatedUrl;
   }
@@ -1170,7 +1582,7 @@
 
     // Darken outside polygon
     ctx.save();
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
     ctx.beginPath();
     ctx.rect(0, 0, canvas.width, canvas.height);
     ctx.moveTo(corners[0].x * canvas.width, corners[0].y * canvas.height);
@@ -1180,6 +1592,36 @@
     ctx.closePath();
     ctx.fill('evenodd');
     ctx.restore();
+
+    // Grid lines inside crop area (3x3 rule of thirds)
+    ctx.strokeStyle = 'rgba(25, 184, 156, 0.45)';
+    ctx.lineWidth = 1;
+    for (let t = 1; t <= 2; t++) {
+      const f = t / 3;
+      // Vertical-ish grid line
+      ctx.beginPath();
+      ctx.moveTo(
+        (corners[0].x + (corners[1].x - corners[0].x) * f) * canvas.width,
+        (corners[0].y + (corners[1].y - corners[0].y) * f) * canvas.height
+      );
+      ctx.lineTo(
+        (corners[3].x + (corners[2].x - corners[3].x) * f) * canvas.width,
+        (corners[3].y + (corners[2].y - corners[3].y) * f) * canvas.height
+      );
+      ctx.stroke();
+
+      // Horizontal-ish grid line
+      ctx.beginPath();
+      ctx.moveTo(
+        (corners[0].x + (corners[3].x - corners[0].x) * f) * canvas.width,
+        (corners[0].y + (corners[3].y - corners[0].y) * f) * canvas.height
+      );
+      ctx.lineTo(
+        (corners[1].x + (corners[2].x - corners[1].x) * f) * canvas.width,
+        (corners[1].y + (corners[2].y - corners[1].y) * f) * canvas.height
+      );
+      ctx.stroke();
+    }
 
     // Draw border lines
     ctx.strokeStyle = '#19b89c';
@@ -1194,7 +1636,7 @@
     ctx.closePath();
     ctx.stroke();
 
-    // Draw corner handles
+    // Draw corner handles + edge midpoint handles
     corners.forEach((pt) => {
       const px = pt.x * canvas.width;
       const py = pt.y * canvas.height;
@@ -1223,7 +1665,7 @@
 
     const startDrag = (e) => {
       const pos = getPos(e);
-      let minDist = 0.08;
+      let minDist = 0.09;
       draggingCorner = -1;
       corners.forEach((pt, idx) => {
         const d = Math.hypot(pt.x - pos.x, pt.y - pos.y);
@@ -1254,14 +1696,11 @@
     window.addEventListener('touchend', endDrag);
   }
 
-  // Bilinear Perspective Warp to straighten skewed document
   function applyPerspectiveCrop() {
     const w = cropImg.width;
     const h = cropImg.height;
-
     const srcPts = corners.map(p => ({ x: p.x * w, y: p.y * h }));
 
-    // Calculate output rectangle width & height from corner distances
     const topW = Math.hypot(srcPts[1].x - srcPts[0].x, srcPts[1].y - srcPts[0].y);
     const botW = Math.hypot(srcPts[2].x - srcPts[3].x, srcPts[2].y - srcPts[3].y);
     const leftH = Math.hypot(srcPts[3].x - srcPts[0].x, srcPts[3].y - srcPts[0].y);
@@ -1270,7 +1709,6 @@
     let outW = Math.round(Math.max(topW, botW));
     let outH = Math.round(Math.max(leftH, rightH));
 
-    // Limit max resolution for fast processing on phones
     const maxDim = 1600;
     if (outW > maxDim || outH > maxDim) {
       const ratio = Math.min(maxDim / outW, maxDim / outH);
@@ -1292,7 +1730,6 @@
     const dstImgData = dstCtx.createImageData(outW, outH);
     const dstData = dstImgData.data;
 
-    // Bilinear interpolation mapping from normalized (u,v) to quad (TL, TR, BR, BL)
     for (let y = 0; y < outH; y++) {
       const v = y / (outH - 1 || 1);
       const leftX = srcPts[0].x + (srcPts[3].x - srcPts[0].x) * v;
@@ -1316,14 +1753,13 @@
     }
 
     dstCtx.putImageData(dstImgData, 0, 0);
-    selectedImages[editingIndex].cropped = dstCanvas.toDataURL('image/jpeg', 0.9);
-    renderPreviewGrid();
+    pages[editingIndex].cropped = dstCanvas.toDataURL('image/jpeg', 0.92);
+    renderStudioView();
     closeCropModal();
     showToast('បានតម្រឹមឯកសារត្រង់ស្អាតរួចរាល់!');
   }
 
-  // Process image with canvas filter before PDF export
-  function applyFilterToImage(dataUrl) {
+  function renderFilteredImage(dataUrl, filterId) {
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = () => {
@@ -1331,9 +1767,9 @@
         canvas.width = img.width;
         canvas.height = img.height;
         const ctx = canvas.getContext('2d');
-        ctx.filter = getCssFilter();
+        ctx.filter = getFilterCss(filterId);
         ctx.drawImage(img, 0, 0);
-        resolve(canvas.toDataURL('image/jpeg', 0.88));
+        resolve(canvas.toDataURL('image/jpeg', 0.9));
       };
       img.src = dataUrl;
     });
@@ -1342,7 +1778,7 @@
   // Generate PDF & Upload to Google Drive
   async function generateAndUploadPDF() {
     if (!accessToken) {
-      closeModal('scanModal');
+      closeStudioModal();
       switchTab('account');
       showToast('សូម Log in Gmail ជាមុនសិន!');
       return;
@@ -1350,104 +1786,265 @@
 
     const btn = document.getElementById('savePdfBtn');
     btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> កំពុងបង្កើត PDF & បញ្ជូនទៅ Drive...';
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
 
     try {
       const { jsPDF } = window.jspdf;
       const pdf = new jsPDF('p', 'mm', 'a4');
       const docName = (document.getElementById('docNameInput').value.trim() || 'EduScanner_Doc') + '.pdf';
 
-      for (let i = 0; i < selectedImages.length; i++) {
+      for (let i = 0; i < pages.length; i++) {
         if (i > 0) pdf.addPage();
-        const filteredData = await applyFilterToImage(selectedImages[i].cropped);
+        const filteredData = await renderFilteredImage(pages[i].cropped, pages[i].filter);
         pdf.addImage(filteredData, 'JPEG', 10, 10, 190, 277);
       }
 
       const pdfBlob = pdf.output('blob');
-      const shareLink = await uploadToGoogleDrive(pdfBlob, docName, 'application/pdf');
+      const shareLink = await uploadToGoogleDriveWithProgress(pdfBlob, docName, 'application/pdf');
 
       saveDocumentRecord({
         id: Date.now(),
         name: docName,
         type: 'PDF',
-        pages: selectedImages.length,
+        pages: pages.length,
         date: new Date().toLocaleString('km-KH'),
-        thumb: selectedImages[0].cropped,
+        thumb: pages[0].cropped,
         link: shareLink
       });
 
-      closeModal('scanModal');
+      closeStudioModal();
       showToast('រក្សាទុក PDF ចូល Google Drive ជោគជ័យ!');
       openShareModal(shareLink);
     } catch (err) {
       showToast('មានបញ្ហា៖ ' + err.message);
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-cloud-upload-alt"></i> បង្កើត PDF & រក្សាទុកចូល Drive';
+      btn.innerHTML = '<i class="fas fa-check"></i>';
     }
   }
 
-  // Direct PDF or Video Upload
-  async function handleDirectMediaUpload(files) {
+  // ==========================================
+  // PDF TO IMAGES EXTRACTOR (ទាញ File PDF ទៅជារូបភាព)
+  // ==========================================
+  function triggerPdfToImage() {
+    document.getElementById('pdfToImgInput').value = '';
+    document.getElementById('pdfToImgInput').click();
+  }
+
+  async function handlePdfToImages(files) {
     if (!files || files.length === 0) return;
     const file = files[0];
-    showToast('កំពុងបង្ហោះឯកសារចូល Google Drive...');
+    extractedPdfImages = [];
+
+    const grid = document.getElementById('pdfPagesGrid');
+    const status = document.getElementById('pdfConvertStatus');
+    const editBtn = document.getElementById('editExtractedInStudioBtn');
+
+    grid.innerHTML = '';
+    editBtn.style.display = 'none';
+    status.textContent = `កំពុងអានឯកសារ "${file.name}"...`;
+    document.getElementById('pdfToImgModal').classList.add('open');
 
     try {
-      const shareLink = await uploadToGoogleDrive(file, file.name, file.type);
-      const isVideo = file.type.startsWith('video/');
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const totalPages = pdfDoc.numPages;
+
+      status.textContent = `បានរកឃើញចំនួន ${totalPages} ទំព័រ។ កំពុងទាញជារូបភាព...`;
+
+      for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+        const page = await pdfDoc.getPage(pageNum);
+        const viewport = page.getViewport({ scale: 2.0 }); // High quality 2x scale
+        const canvas = document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const ctx = canvas.getContext('2d');
+
+        await page.render({ canvasContext: ctx, viewport: viewport }).promise;
+        const imgUrl = canvas.toDataURL('image/jpeg', 0.92);
+        extractedPdfImages.push(imgUrl);
+
+        const card = document.createElement('div');
+        card.className = 'pdf-page-card';
+        card.innerHTML = `
+          <img src="${imgUrl}" alt="Page ${pageNum}">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:11px; font-weight:600;">ទំព័រទី ${pageNum}</span>
+            <a href="${imgUrl}" download="${file.name.replace('.pdf','')}_Page_${pageNum}.jpg" class="doc-btn" style="padding:4px 8px; text-decoration:none;">
+              <i class="fas fa-download" style="color:var(--primary);"></i> ទាញយក
+            </a>
+          </div>
+        `;
+        grid.appendChild(card);
+      }
+
+      status.textContent = `បំប្លែងរួចរាល់ទាំង ${totalPages} ទំព័រ! អ្នកអាចទាញយករូបភាពនីមួយៗ ឬយកទៅកែពណ៌បន្ត៖`;
+      editBtn.style.display = 'flex';
+    } catch (err) {
+      status.textContent = 'មិនអាចអានឯកសារ PDF នេះបានទេ៖ ' + err.message;
+    }
+  }
+
+  function sendExtractedImagesToStudio() {
+    if (extractedPdfImages.length === 0) return;
+    pages = extractedPdfImages.map(url => ({
+      original: url,
+      cropped: url,
+      filter: 'none'
+    }));
+    currentPageIdx = 0;
+    closeModal('pdfToImgModal');
+    document.getElementById('studioModal').classList.add('open');
+    renderStudioView();
+  }
+
+  // ==========================================
+  // UPLOAD VIDEO TO GOOGLE DRIVE (មាន Progress Bar)
+  // ==========================================
+  function openVideoUploadModal() {
+    if (!accessToken) {
+      showToast('សូម Log in Gmail ជាមុនសិន!');
+      switchTab('account');
+      return;
+    }
+    chosenVideoFile = null;
+    document.getElementById('videoSelectedBox').style.display = 'none';
+    document.getElementById('videoProgressContainer').style.display = 'none';
+    document.getElementById('videoUploadModal').classList.add('open');
+  }
+
+  function handleVideoFileChosen(files) {
+    if (!files || files.length === 0) return;
+    chosenVideoFile = files[0];
+    const sizeMB = (chosenVideoFile.size / (1024 * 1024)).toFixed(2);
+    document.getElementById('videoFileName').textContent = chosenVideoFile.name;
+    document.getElementById('videoFileSize').textContent = `ទំហំឯកសារ៖ ${sizeMB} MB`;
+    document.getElementById('videoCustomTitle').value = chosenVideoFile.name;
+    document.getElementById('videoSelectedBox').style.display = 'block';
+  }
+
+  async function startVideoUpload() {
+    if (!chosenVideoFile) return;
+    const btn = document.getElementById('startVideoUploadBtn');
+    const progBox = document.getElementById('videoProgressContainer');
+    const progFill = document.getElementById('videoProgressFill');
+    const progText = document.getElementById('videoProgressText');
+
+    btn.disabled = true;
+    progBox.style.display = 'block';
+    progFill.style.width = '0%';
+    progText.textContent = '0% កំពុងបង្ហោះ...';
+
+    const title = document.getElementById('videoCustomTitle').value.trim() || chosenVideoFile.name;
+
+    try {
+      const shareLink = await uploadToGoogleDriveWithProgress(
+        chosenVideoFile,
+        title,
+        chosenVideoFile.type || 'video/mp4',
+        (pct) => {
+          progFill.style.width = pct + '%';
+          progText.textContent = `${pct}% កំពុងបញ្ជូនទៅ Google Drive...`;
+        }
+      );
 
       saveDocumentRecord({
         id: Date.now(),
-        name: file.name,
-        type: isVideo ? 'VIDEO' : 'PDF',
+        name: title,
+        type: 'VIDEO',
         pages: 1,
         date: new Date().toLocaleString('km-KH'),
         thumb: null,
         link: shareLink
       });
 
-      showToast('បង្ហោះរួចរាល់ និងទទួលបាន Link!');
+      closeModal('videoUploadModal');
+      showToast('Upload Video ចូល Drive ជោគជ័យ!');
+      openShareModal(shareLink);
+    } catch (err) {
+      showToast('បង្ហោះវីដេអូបរាជ័យ៖ ' + err.message);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Direct PDF Upload
+  function triggerPdfDirectUpload() {
+    if (!accessToken) {
+      showToast('សូម Log in Gmail ជាមុនសិន!');
+      switchTab('account');
+      return;
+    }
+    document.getElementById('pdfDirectInput').value = '';
+    document.getElementById('pdfDirectInput').click();
+  }
+
+  async function handleDirectPdfUpload(files) {
+    if (!files || files.length === 0) return;
+    const file = files[0];
+    showToast('កំពុងបង្ហោះ PDF ចូល Google Drive...');
+    try {
+      const shareLink = await uploadToGoogleDriveWithProgress(file, file.name, 'application/pdf');
+      saveDocumentRecord({
+        id: Date.now(),
+        name: file.name,
+        type: 'PDF',
+        pages: 1,
+        date: new Date().toLocaleString('km-KH'),
+        thumb: null,
+        link: shareLink
+      });
+      showToast('បង្ហោះ PDF រួចរាល់!');
       openShareModal(shareLink);
     } catch (err) {
       showToast('បង្ហោះបរាជ័យ៖ ' + err.message);
     }
   }
 
-  // Upload to Google Drive & Set Public Link
-  async function uploadToGoogleDrive(blob, fileName, mimeType) {
-    const metadata = {
-      name: fileName,
-      mimeType: mimeType
-    };
+  // XHR Upload with Real-Time Progress & Public Link Permission
+  function uploadToGoogleDriveWithProgress(blob, fileName, mimeType, onProgress) {
+    return new Promise((resolve, reject) => {
+      const metadata = { name: fileName, mimeType: mimeType };
+      const form = new FormData();
+      form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
+      form.append('file', blob);
 
-    const form = new FormData();
-    form.append('metadata', new Blob([JSON.stringify(metadata)], { type: 'application/json' }));
-    form.append('file', blob);
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink');
+      xhr.setRequestHeader('Authorization', `Bearer ${accessToken}`);
 
-    const uploadRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${accessToken}` },
-      body: form
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable && onProgress) {
+          const pct = Math.round((e.loaded / e.total) * 100);
+          onProgress(pct);
+        }
+      };
+
+      xhr.onload = async () => {
+        if (xhr.status >= 200 && xhr.status < 300) {
+          const fileData = JSON.parse(xhr.responseText);
+          // Make file publicly viewable via link
+          await fetch(`https://www.googleapis.com/drive/v3/files/${fileData.id}/permissions`, {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ role: 'reader', type: 'anyone' })
+          });
+          resolve(fileData.webViewLink);
+        } else {
+          if (xhr.status === 401) {
+            localStorage.removeItem('edu_gdrive_token');
+            accessToken = null;
+          }
+          reject(new Error('សូមចូលផ្ទាំង គណនីខ្ញុំ ដើម្បី Log in Gmail ម្តងទៀត'));
+        }
+      };
+
+      xhr.onerror = () => reject(new Error('បញ្ហាការតភ្ជាប់អ៊ីនធឺណិត'));
+      xhr.send(form);
     });
-
-    if (!uploadRes.ok) {
-      localStorage.removeItem('edu_gdrive_token');
-      accessToken = null;
-      throw new Error('សូមចូលផ្ទាំង គណនីខ្ញុំ ដើម្បី Log in Gmail ម្តងទៀត');
-    }
-    const fileData = await uploadRes.json();
-
-    await fetch(`https://www.googleapis.com/drive/v3/files/${fileData.id}/permissions`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ role: 'reader', type: 'anyone' })
-    });
-
-    return fileData.webViewLink;
   }
 
   function saveDocumentRecord(doc) {
